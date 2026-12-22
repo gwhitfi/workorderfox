@@ -6,13 +6,13 @@ import { SUPPORT_EMAIL } from "@/lib/support";
 // The footer for signed-out pages: the logo, a line about the product, and the demo, sign-in and legal links.
 export default function PublicFooter(): React.ReactElement {
     return (
-        <footer className="border-t border-line">
-            <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-start sm:justify-between">
+        <footer className="border-t border-line text-center md:text-left">
+            <div className="mx-auto flex max-w-5xl flex-col items-center gap-5 px-4 py-8 sm:px-6 md:flex-row md:items-start md:justify-between md:py-10 lg:px-4">
                 <div className="max-w-xs">
-                    <Logo className="h-8 w-auto text-foreground" />
+                    <Logo className="mx-auto h-8 w-auto text-foreground md:mx-0" />
                     <p className="mt-2 text-sm text-muted">Work orders for small property managers and their contractors.</p>
                 </div>
-                <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted [&>a]:py-1.5">
+                <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm text-muted sm:gap-x-6 [&>a]:py-1.5">
                     <Link href="/demo" className="hover:text-foreground">
                         Demo
                     </Link>
@@ -30,7 +30,7 @@ export default function PublicFooter(): React.ReactElement {
                     </a>
                 </nav>
             </div>
-            <p className="mx-auto max-w-5xl px-4 pb-8 text-xs text-subtle">&copy; {new Date().getFullYear()} Work Order Fox</p>
+            <p className="mx-auto max-w-5xl px-4 pb-8 text-xs text-subtle sm:px-6 lg:px-4">&copy; {new Date().getFullYear()} Work Order Fox</p>
         </footer>
     );
 }

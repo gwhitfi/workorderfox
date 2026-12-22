@@ -18,7 +18,7 @@ export default function HeroPreview(): React.ReactElement {
         <div
             role="img"
             aria-label="A contractor's work order on a phone with three of five items checked off, and the update the office sees in the app"
-            className="relative mx-auto w-full max-w-[22rem] select-none"
+            className="relative mx-auto w-full max-w-[22rem] cursor-default select-none"
         >
             <div className="rounded-[2.25rem] border border-line-strong/60 bg-surface-hover/60 p-2.5 shadow-2xl shadow-black/20">
                 <div className="overflow-hidden rounded-[1.75rem] border border-line bg-background">
@@ -27,7 +27,7 @@ export default function HeroPreview(): React.ReactElement {
                         <span className="h-1.5 w-12 rounded-full bg-line-strong/60" />
                         <span>100%</span>
                     </div>
-                    <div className="px-5 pb-6">
+                    <div className="px-3 pb-6 min-[375px]:px-4 lg:px-5">
                         <p className="text-[10px] font-medium uppercase tracking-wide text-subtle">
                             Oakridge Property Mgmt · #2026-1028
                         </p>
@@ -81,7 +81,7 @@ export default function HeroPreview(): React.ReactElement {
                 </div>
             </div>
 
-            <div className="absolute -bottom-16 -left-2 w-64 rounded-xl border border-line bg-surface p-3 shadow-xl sm:-left-16">
+            <div className="absolute -bottom-16 left-1/2 w-64 -translate-x-1/2 rounded-xl border border-line bg-surface p-3 shadow-xl lg:-left-12 lg:translate-x-0">
                 <div className="flex items-start gap-2.5">
                     <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-accent" />
                     <div className="min-w-0">

@@ -29,14 +29,16 @@ export default function HowItWorks(): React.ReactElement {
     const [index, setIndex] = useState(0);
 
     return (
-        <section aria-labelledby="how-it-works-title" className="mx-auto max-w-5xl px-4 py-20 sm:py-24">
-            <p className="text-sm font-semibold text-accent-ink">How it works</p>
-            <h2 id="how-it-works-title" className="mt-2 max-w-xl text-3xl font-semibold tracking-tight sm:text-4xl">
-                Sending and tracking a work order from start to finish
+        <section aria-labelledby="how-it-works-title" className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16 lg:max-w-5xl lg:px-4 lg:py-20">
+            <h2
+                id="how-it-works-title"
+                className="text-center text-[2.5rem] leading-tight font-semibold tracking-tight text-accent-ink sm:text-[2.75rem] lg:text-5xl"
+            >
+                How it works
             </h2>
 
-            <div className="mt-10 grid gap-8 lg:grid-cols-[19rem_minmax(0,1fr)] lg:items-start">
-                <ol className="flex flex-col gap-2">
+            <div className="mt-7 grid grid-cols-1 gap-5 sm:mt-10 sm:gap-8 lg:grid-cols-[19rem_minmax(0,1fr)]">
+                <ol className="grid grid-cols-2 gap-2 lg:grid-cols-1">
                     {STEPS.map((step, i) => {
                         const active = i === index;
                         return (
@@ -46,7 +48,7 @@ export default function HowItWorks(): React.ReactElement {
                                     onClick={() => setIndex(i)}
                                     aria-current={active ? "step" : undefined}
                                     aria-controls="how-it-works-preview"
-                                    className={`flex w-full gap-3 rounded-xl border p-4 text-left transition-colors hover:cursor-pointer ${
+                                    className={`flex h-full w-full flex-col items-center gap-1.5 rounded-xl border p-2.5 text-center transition-colors hover:cursor-pointer sm:flex-row sm:items-start sm:gap-3 sm:p-4 sm:text-left ${
                                         active
                                             ? "border-accent/50 bg-accent/[0.07]"
                                             : "border-transparent hover:border-line hover:bg-surface"
@@ -61,11 +63,11 @@ export default function HowItWorks(): React.ReactElement {
                                     </span>
                                     <span>
                                         <span
-                                            className={`block font-medium ${active ? "text-foreground" : "text-secondary"}`}
+                                            className={`block text-sm font-medium text-balance sm:text-base ${active ? "text-foreground" : "text-secondary"}`}
                                         >
                                             {step.title}
                                         </span>
-                                        <span className="mt-1 block text-sm text-muted">
+                                        <span className="mt-1 hidden text-sm text-muted sm:block">
                                             {step.description}
                                         </span>
                                     </span>
@@ -75,20 +77,22 @@ export default function HowItWorks(): React.ReactElement {
                     })}
                 </ol>
 
+                <p className="mx-auto max-w-sm text-center text-sm text-balance text-muted sm:hidden" aria-live="polite">
+                    {STEPS[index].description}
+                </p>
                 <figure
                     id="how-it-works-preview"
-                    aria-live="polite"
-                    className="overflow-hidden rounded-xl border border-line bg-background shadow-xl shadow-black/10"
+                    className="flex min-w-0 cursor-default flex-col overflow-hidden rounded-xl border border-line bg-background shadow-xl shadow-black/10 select-none"
                 >
-                    <div className="flex items-center gap-1.5 border-b border-line bg-surface-hover/50 px-4 py-2.5">
+                    <figcaption className="flex items-center gap-1.5 border-b border-line bg-surface-hover/50 px-3 py-2.5 sm:px-4">
                         <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-line-strong" />
                         <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-line-strong" />
                         <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-line-strong" />
-                        <figcaption className="ml-3 truncate text-xs text-subtle">
+                        <span className="ml-2 min-w-0 text-xs text-subtle sm:ml-3" aria-live="polite">
                             Step {index + 1} of {STEPS.length}: {STEPS[index].title}
-                        </figcaption>
-                    </div>
-                    <div className="min-h-[22rem] p-5 sm:p-8" aria-hidden>
+                        </span>
+                    </figcaption>
+                    <div className="grid flex-1 grid-cols-1 content-center p-3 min-[375px]:p-4 sm:p-8" aria-hidden>
                         {index === 0 && <PropertyStep />}
                         {index === 1 && <ContractorStep />}
                         {index === 2 && <WorkOrderStep />}
@@ -107,7 +111,7 @@ const input = "mt-1 rounded-md border border-line-strong bg-surface px-3 py-2 te
 
 function PropertyStep() {
     return (
-        <div className={`${card} mx-auto max-w-md p-5`}>
+        <div className={`${card} mx-auto w-full max-w-md p-3 sm:p-5`}>
             <p className="text-base font-semibold text-foreground">New property</p>
             <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_8rem]">
                 <div>
@@ -145,27 +149,27 @@ function ContractorStep() {
         { name: "Fresh Coat Painting", person: "Keisha Grant", star: false },
     ];
     return (
-        <div className="mx-auto max-w-md">
-            <div className={`${card} p-5`}>
+        <div className="mx-auto w-full max-w-md">
+            <div className={`${card} p-3 sm:p-5`}>
                 <div className="flex items-start justify-between gap-3">
                     <div>
                         <p className="text-base font-semibold text-foreground">Hill Plumbing ★</p>
                         <p className="text-sm text-muted">Marcus Hill · Contractor</p>
                     </div>
-                    <span className="rounded-full border border-line-strong px-2 py-0.5 text-xs text-muted">
+                    <span className="shrink-0 rounded-full border border-line-strong px-2 py-0.5 text-xs text-muted">
                         2 open
                     </span>
                 </div>
                 <div className="mt-4 grid gap-1 text-sm">
                     <p className="text-secondary underline decoration-line-strong underline-offset-2">(864) 555-0102</p>
-                    <p className="text-secondary underline decoration-line-strong underline-offset-2">
+                    <p className="text-secondary underline decoration-line-strong underline-offset-2 [overflow-wrap:anywhere]">
                         marcus@hillplumbing.example
                     </p>
                 </div>
             </div>
             <div className={`${card} mt-4 divide-y divide-line`}>
                 {rows.map((row) => (
-                    <div key={row.name} className="flex items-center justify-between px-4 py-2.5 text-sm">
+                    <div key={row.name} className="flex flex-col px-3 py-2.5 text-sm min-[425px]:flex-row min-[425px]:items-center min-[425px]:justify-between sm:px-4">
                         <span className="font-medium text-foreground">
                             {row.name}
                             {row.star && <span className="ml-1.5 text-secondary">★</span>}
@@ -237,7 +241,7 @@ function FinishStep() {
                                 <CheckIcon size={10} strokeWidth={3} />
                             </span>
                             <span className="min-w-0 flex-1 text-sm text-muted">{item.text}</span>
-                            <span className="text-xs font-medium text-success">Done Nov 6</span>
+                            <span className="shrink-0 text-xs font-medium text-success">Done Nov 6</span>
                         </div>
                     ))}
                 </div>

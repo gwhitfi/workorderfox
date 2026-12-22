@@ -2,12 +2,11 @@ import { PriorityBadge, StatusBadge } from "./StatusBadge";
 import { AlertIcon, CheckIcon } from "./Icons";
 import { FoxDispatch } from "./FoxMarks";
 
-// The landing page's feature section: three large pictures of the real app (dashboard, a work order, notifications),
-// each beside what it does. Drawn with the app's own styles, so they follow light and dark mode and stay sharp.
+// Each feature has a picture drawn with the app's own styles so it stays sharp and follows the theme.
 
 type Row = {
-    eyebrow: string;
-    // Drawn beside the eyebrow.
+    name: string;
+    color: string;
     icon?: React.ReactElement;
     title: string;
     body: string;
@@ -18,7 +17,8 @@ type Row = {
 
 const ROWS: Row[] = [
     {
-        eyebrow: "Dashboard",
+        name: "Dashboard",
+        color: "text-status-sent",
         title: "See what needs your attention",
         body: "Open the app and see which work orders are still open, what's finished and waiting for your review, and what's past due.",
         points: [
@@ -31,7 +31,8 @@ const ROWS: Row[] = [
             "The dashboard: counts of drafts, active, to-review and overdue work orders, and a list of the ones that need attention.",
     },
     {
-        eyebrow: "Work orders",
+        name: "Work orders",
+        color: "text-success",
         title: "See the whole job on one page",
         body: "List the work by area, with a priority and photos for each item. The page shows you what to do next.",
         points: [
@@ -43,7 +44,8 @@ const ROWS: Row[] = [
         caption: "Work order showing room-by-room tasks, progress, and what to do next.",
     },
     {
-        eyebrow: "Updates",
+        name: "Updates",
+        color: "text-warning",
         title: "Receive notifications on changes",
         body: "Get notifications when something happens on a work order, such as a contractor opening the link or marking the job as completed.",
         points: ["Choose which updates you are sent"],
@@ -51,7 +53,8 @@ const ROWS: Row[] = [
         caption: "Notifications: a contractor checked off items and finished a job.",
     },
     {
-        eyebrow: "Fox Bot (AI)",
+        name: "Fox Bot (AI)",
+        color: "text-accent-ink",
         icon: <FoxDispatch className="h-7 w-7" />,
         title: "Describe the job and Fox Bot drafts it",
         body: "Type the job in your own words, with the address, the contractor and what needs doing. Fox Bot turns it into a draft work order, and you review it before anything is created.",
@@ -68,45 +71,49 @@ const ROWS: Row[] = [
 export default function ProductShowcase(): React.ReactElement {
     return (
         <section aria-labelledby="features-title" className="border-t border-line">
-            <div className="mx-auto max-w-5xl px-4 py-20 sm:py-24">
-                <p className="text-sm font-semibold text-accent-ink">Features</p>
-                <h2 id="features-title" className="mt-2 max-w-xl text-3xl font-semibold tracking-tight sm:text-4xl">
-                    What it looks like day to day
+            <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6 sm:py-16 lg:max-w-5xl lg:px-4 lg:py-20">
+                <h2
+                    id="features-title"
+                    className="text-center text-[2.5rem] leading-tight font-semibold tracking-tight text-accent-ink sm:text-[2.75rem] lg:text-5xl"
+                >
+                    Features
                 </h2>
-                <div className="mt-14 flex flex-col gap-20">
+                <div className="mt-8 flex flex-col gap-14 sm:mt-10 sm:gap-16 lg:mt-14 lg:gap-20">
                     {ROWS.map((row, i) => (
                         <div
-                            key={row.title}
+                            key={row.name}
                             // Text and picture swap sides on every other row; the picture always gets the wider column.
-                            className={`grid items-center gap-8 lg:gap-12 ${
+                            className={`grid grid-cols-1 items-center gap-6 sm:gap-8 lg:gap-12 ${
                                 i % 2 === 1
                                     ? "lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]"
                                     : "lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
                             }`}
                         >
-                            <div className={i % 2 === 1 ? "lg:order-2" : ""}>
-                                <p className="flex items-center gap-2 text-sm font-medium text-muted">
+                            <div className={`mx-auto w-full max-w-lg text-center lg:text-left ${i % 2 === 1 ? "lg:order-2" : ""}`}>
+                                <h3 className={`flex items-center justify-center gap-2 text-[1.75rem] leading-tight font-semibold tracking-tight lg:justify-start ${row.color}`}>
                                     {row.icon}
-                                    {row.eyebrow}
+                                    {row.name}
+                                </h3>
+                                <p className="mt-1 text-xl font-semibold tracking-tight text-balance sm:text-2xl">
+                                    {row.title}
                                 </p>
-                                <h3 className="mt-1 text-2xl font-semibold tracking-tight">{row.title}</h3>
-                                <p className="mt-3 leading-relaxed text-muted">{row.body}</p>
-                                <ul className="mt-5 flex flex-col gap-2 text-sm text-secondary">
+                                <p className="mt-3 leading-relaxed text-pretty text-muted max-lg:text-balance">{row.body}</p>
+                                <ul className="mx-auto mt-4 flex w-fit flex-col gap-2 text-left text-sm text-secondary lg:mx-0 lg:mt-5">
                                     {row.points.map((point) => (
                                         <li key={point} className="flex items-start gap-2">
-                                            <CheckIcon size={15} className="mt-0.5 shrink-0 text-accent-ink" />
+                                            <CheckIcon size={15} className={`mt-0.5 shrink-0 ${row.color}`} />
                                             {point}
                                         </li>
                                     ))}
                                 </ul>
                             </div>
-                            <figure className="overflow-hidden rounded-xl border border-line bg-background shadow-xl shadow-black/10">
+                            <figure className="min-w-0 cursor-default overflow-hidden rounded-xl border border-line bg-background shadow-xl shadow-black/10 select-none">
                                 <div aria-hidden className="flex items-center gap-1.5 border-b border-line bg-surface-hover/50 px-4 py-2.5">
                                     <span className="h-2.5 w-2.5 rounded-full bg-line-strong" />
                                     <span className="h-2.5 w-2.5 rounded-full bg-line-strong" />
                                     <span className="h-2.5 w-2.5 rounded-full bg-line-strong" />
                                 </div>
-                                <div aria-hidden className="p-4 sm:p-6">
+                                <div aria-hidden className="p-3 min-[375px]:p-4 sm:p-6">
                                     {row.picture}
                                 </div>
                                 <figcaption className="sr-only">{row.caption}</figcaption>
@@ -151,16 +158,16 @@ function DashboardPicture() {
             <p className="mt-5 mb-2 text-sm font-semibold text-foreground">Needs attention</p>
             <div className={`${card} divide-y divide-line`}>
                 {rows.map((row) => (
-                    <div key={row.job} className="flex items-center gap-3 px-3 py-2.5 text-sm">
+                    <div key={row.job} className="flex items-center gap-2 px-3 py-2.5 text-sm sm:gap-3">
                         <div className="min-w-0 flex-1">
-                            <p className="truncate font-medium text-foreground">{row.title}</p>
-                            <p className="truncate text-xs text-muted">
+                            <p className="font-medium text-foreground">{row.title}</p>
+                            <p className="text-xs text-pretty text-muted">
                                 #{row.job} · {row.place}
                             </p>
                         </div>
                         <StatusBadge status={row.status} className="max-sm:hidden" />
                         <span
-                            className={`w-16 shrink-0 text-right text-xs ${row.overdue ? "font-medium text-danger" : "text-muted"}`}
+                            className={`shrink-0 text-right text-xs sm:w-16 ${row.overdue ? "font-medium text-danger" : "text-muted"}`}
                         >
                             {row.due}
                         </span>
@@ -248,7 +255,7 @@ function UpdatesPicture() {
             {updates.map((update) => (
                 <div key={update.title} className={`px-4 py-3 ${update.unread ? "bg-accent/[0.04]" : ""}`}>
                     <div className="flex items-baseline gap-2">
-                        <p className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
+                        <p className="min-w-0 flex-1 text-sm font-medium text-foreground">
                             {update.unread && <span className="mr-2 inline-block h-2 w-2 rounded-full bg-accent" />}
                             {update.title}
                         </p>
