@@ -8,7 +8,7 @@ import StatusActions, { CancelWorkOrderButton } from "./StatusActions";
 import ContractorLink from "./ContractorLink";
 import ArchiveControls from "./ArchiveControls";
 import DeleteButton from "@/components/DeleteButton";
-import DetailList, { ContactLine, type Detail } from "@/components/DetailList";
+import DetailList, { ContactLine, DetailStrip, type Detail } from "@/components/DetailList";
 import DangerZone, { DangerRow } from "@/components/DangerZone";
 import PageHeader, { BackLink } from "@/components/list/PageHeader";
 import { ButtonLink } from "@/components/Button";
@@ -251,131 +251,146 @@ export default async function WorkOrderDetail({
                 </p>
             )}
 
-            <PageHeader
-                eyebrow={
-                    <>
-                        <span className="text-sm font-medium tabular-nums text-muted">#{workOrder.jobNumber}</span>
-                        <StatusBadge status={workOrder.status} />
-                        {workOrder.dueDate && (
-                            <span
-                                className={`whitespace-nowrap text-sm ${overdue ? "font-medium text-danger" : "text-subtle"}`}
-                            >
-                                {overdue ? "Overdue · was due " : "Due "}
-                                {formatDueDate(workOrder.dueDate)}
+            {/* The job at a glance: what it is, how far along, and where and who across the bottom. */}
+            <div className={`${cardClass} mb-8 overflow-hidden`}>
+                <div className="px-4 pt-5 sm:px-6 sm:pt-6">
+                    <PageHeader
+                        eyebrow={
+                            <>
+                                <span className="text-sm font-medium tabular-nums text-muted">
+                                    #{workOrder.jobNumber}
+                                </span>
+                                <StatusBadge status={workOrder.status} />
+                                {workOrder.dueDate && (
+                                    <span
+                                        className={`whitespace-nowrap text-sm ${overdue ? "font-medium text-danger" : "text-subtle"}`}
+                                    >
+                                        {overdue ? "Overdue · was due " : "Due "}
+                                        {formatDueDate(workOrder.dueDate)}
+                                    </span>
+                                )}
+                            </>
+                        }
+                        title={title}
+                        subtitle={
+                            <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+                                <Link
+                                    href={`/properties/${workOrder.propertyId}`}
+                                    className="font-medium text-secondary underline decoration-line-strong underline-offset-4 hover:text-foreground hover:decoration-current"
+                                >
+                                    {workOrder.property.displayName}
+                                    {workOrder.unit &&
+                                        !workOrder.unit.isDefault &&
+                                        `, ${unitLabel(workOrder.unit.name)}`}
+                                </Link>
+                                <span aria-hidden>·</span>
+                                {workOrder.contractorId ? (
+                                    <Link
+                                        href={`/contacts/${workOrder.contractorId}`}
+                                        className="font-medium text-secondary underline decoration-line-strong underline-offset-4 hover:text-foreground hover:decoration-current"
+                                    >
+                                        {assigneeName(workOrder)}
+                                    </Link>
+                                ) : (
+                                    <span className={workOrder.inHouse ? "font-medium text-secondary" : "text-subtle"}>
+                                        {workOrder.inHouse ? "In-house" : "No contractor yet"}
+                                    </span>
+                                )}
                             </span>
-                        )}
-                    </>
-                }
-                title={title}
-                subtitle={
-                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-                        <Link
-                            href={`/properties/${workOrder.propertyId}`}
-                            className="font-medium text-secondary underline decoration-line-strong underline-offset-4 hover:text-foreground hover:decoration-current"
-                        >
-                            {workOrder.property.displayName}
-                            {workOrder.unit && !workOrder.unit.isDefault && `, ${unitLabel(workOrder.unit.name)}`}
-                        </Link>
-                        <span aria-hidden>·</span>
-                        {workOrder.contractorId ? (
-                            <Link
-                                href={`/contacts/${workOrder.contractorId}`}
-                                className="font-medium text-secondary underline decoration-line-strong underline-offset-4 hover:text-foreground hover:decoration-current"
-                            >
-                                {assigneeName(workOrder)}
-                            </Link>
-                        ) : (
-                            <span className={workOrder.inHouse ? "font-medium text-secondary" : "text-subtle"}>
-                                {workOrder.inHouse ? "In-house" : "No contractor yet"}
-                            </span>
-                        )}
-                    </span>
-                }
-                actions={
-                    // On phones Edit joins the shortcut row below instead of taking a row of its own.
-                    canEdit && (
-                        <ButtonLink href={`/work-orders/${workOrder.id}/edit`} size="sm" className="max-sm:hidden">
-                            <PencilIcon size={14} />
-                            Edit details
-                        </ButtonLink>
-                    )
-                }
-            />
+                        }
+                        actions={
+                            // On phones Edit joins the shortcut row below instead of taking a row of its own.
+                            canEdit && (
+                                <ButtonLink
+                                    href={`/work-orders/${workOrder.id}/edit`}
+                                    size="sm"
+                                    className="max-sm:hidden"
+                                >
+                                    <PencilIcon size={14} />
+                                    Edit details
+                                </ButtonLink>
+                            )
+                        }
+                    />
 
-            {workOrder.status === "DRAFT" && !workOrder.archived ? (
-                // A draft is still being set up: show where it is in the create steps instead of a progress bar.
-                <Steps
-                    className="-mt-2 mb-8"
-                    steps={[
-                        { label: "Details", href: `/work-orders/${workOrder.id}/edit` },
-                        "The work",
-                        workOrder.inHouse ? "Start" : "Send",
-                    ]}
-                    // "The work" stays the current step while drafting; Send is a step you take, not one you reach
-                    // by adding the first item.
-                    current={2}
-                />
-            ) : (
-                lineItems.length > 0 && (
-                    <div className="-mt-3 mb-8 flex items-center gap-3">
-                        <div
-                            role="progressbar"
-                            aria-label="Items done"
-                            aria-valuemin={0}
-                            aria-valuemax={lineItems.length}
-                            aria-valuenow={doneCount}
-                            aria-valuetext={`${doneCount} of ${lineItems.length} items done`}
-                            className="h-1.5 flex-1 overflow-hidden rounded-full bg-line"
-                        >
-                            <div
-                                className="h-full rounded-full bg-success transition-[width]"
-                                style={{ width: `${(doneCount / lineItems.length) * 100}%` }}
-                            />
-                        </div>
-                        <span className="shrink-0 text-sm tabular-nums text-muted">
-                            {doneCount} of {lineItems.length} done
-                        </span>
-                    </div>
-                )
-            )}
+                    {workOrder.status === "DRAFT" && !workOrder.archived ? (
+                        // A draft is still being set up: show where it is in the create steps instead of a progress bar.
+                        <Steps
+                            className="-mt-2 mb-6"
+                            steps={[
+                                { label: "Details", href: `/work-orders/${workOrder.id}/edit` },
+                                "The work",
+                                workOrder.inHouse ? "Start" : "Send",
+                            ]}
+                            // "The work" stays the current step while drafting; Send is a step you take, not one you
+                            // reach by adding the first item.
+                            current={2}
+                        />
+                    ) : (
+                        lineItems.length > 0 && (
+                            <div className="-mt-2 mb-6 flex items-center gap-3">
+                                <div
+                                    role="progressbar"
+                                    aria-label="Items done"
+                                    aria-valuemin={0}
+                                    aria-valuemax={lineItems.length}
+                                    aria-valuenow={doneCount}
+                                    aria-valuetext={`${doneCount} of ${lineItems.length} items done`}
+                                    className="h-1.5 flex-1 overflow-hidden rounded-full bg-line"
+                                >
+                                    <div
+                                        className="h-full rounded-full bg-success transition-[width]"
+                                        style={{ width: `${(doneCount / lineItems.length) * 100}%` }}
+                                    />
+                                </div>
+                                <span className="shrink-0 text-sm tabular-nums text-muted">
+                                    {doneCount} of {lineItems.length} done
+                                </span>
+                            </div>
+                        )
+                    )}
 
-            {/* Phones and tablets: the details come after the work, so reaching the contractor gets a shortcut up
-                here (and, on phones, Edit sits in the same row). */}
-            {(showContractorShortcuts || canEdit) && (
-                <nav aria-label="Shortcuts" className="-mt-4 mb-6 flex flex-wrap gap-2 lg:hidden empty:hidden">
-                    {canEdit && (
-                        <ButtonLink href={`/work-orders/${workOrder.id}/edit`} size="sm" className="sm:hidden">
-                            <PencilIcon size={14} />
-                            Edit
-                        </ButtonLink>
+                    {/* Phones and tablets: the details come after the work, so reaching the contractor gets a shortcut
+                        up here (and, on phones, Edit sits in the same row). */}
+                    {(showContractorShortcuts || canEdit) && (
+                        <nav aria-label="Shortcuts" className="mb-5 flex flex-wrap gap-2 lg:hidden empty:hidden">
+                            {canEdit && (
+                                <ButtonLink href={`/work-orders/${workOrder.id}/edit`} size="sm" className="sm:hidden">
+                                    <PencilIcon size={14} />
+                                    Edit
+                                </ButtonLink>
+                            )}
+                            {showContractorShortcuts && workOrder.contractorPhone && (
+                                <a href={`tel:${workOrder.contractorPhone}`} className={buttonClass({ size: "sm" })}>
+                                    <PhoneIcon size={14} />
+                                    Call
+                                    <span className="sr-only"> {workOrder.contractorName}</span>
+                                </a>
+                            )}
+                            {showContractorShortcuts && workOrder.contractorEmail && (
+                                <a href={`mailto:${workOrder.contractorEmail}`} className={buttonClass({ size: "sm" })}>
+                                    <MailIcon size={14} />
+                                    Email
+                                    <span className="sr-only"> {workOrder.contractorName}</span>
+                                </a>
+                            )}
+                            {showLinkCard && workOrder.status !== "DRAFT" && (
+                                <a href="#contractor-link" className={buttonClass({ size: "sm" })}>
+                                    <LinkIcon size={14} />
+                                    Contractor link
+                                </a>
+                            )}
+                        </nav>
                     )}
-                    {showContractorShortcuts && workOrder.contractorPhone && (
-                        <a href={`tel:${workOrder.contractorPhone}`} className={buttonClass({ size: "sm" })}>
-                            <PhoneIcon size={14} />
-                            Call
-                            <span className="sr-only"> {workOrder.contractorName}</span>
-                        </a>
-                    )}
-                    {showContractorShortcuts && workOrder.contractorEmail && (
-                        <a href={`mailto:${workOrder.contractorEmail}`} className={buttonClass({ size: "sm" })}>
-                            <MailIcon size={14} />
-                            Email
-                            <span className="sr-only"> {workOrder.contractorName}</span>
-                        </a>
-                    )}
-                    {showLinkCard && workOrder.status !== "DRAFT" && (
-                        <a href="#contractor-link" className={buttonClass({ size: "sm" })}>
-                            <LinkIcon size={14} />
-                            Contractor link
-                        </a>
-                    )}
-                </nav>
-            )}
+                </div>
+
+                <DetailStrip details={details} />
+            </div>
 
             {/* The code's order is the phone order (Next step, the work, then the details), so screen readers and
-                keyboards follow what's shown; wide screens place the work on the left and Next step and the details
-                on the right with grid positions. */}
-            <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr] lg:gap-x-8">
+                keyboards follow what's shown; wide screens place the work on the left and Next step and the contractor
+                link on the right with grid positions. */}
+            <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_19rem] lg:grid-rows-[auto_1fr] lg:gap-x-8">
                 <div className="lg:col-start-2 lg:row-start-1">
                     <StatusActions
                         workOrderId={workOrder.id}
@@ -457,7 +472,7 @@ export default async function WorkOrderDetail({
                 </div>
 
                 <aside className="flex flex-col gap-4 lg:col-start-2 lg:row-start-2" aria-label="Details">
-                    <DetailList title="Details" details={details} />
+                    <DetailList title="Details" details={details} className="lg:hidden" />
                     {showLinkCard && (
                         <ContractorLink
                             workOrderId={workOrder.id}
@@ -469,7 +484,7 @@ export default async function WorkOrderDetail({
             </div>
 
             {/* Last on every screen size; on wide screens it lines up with the work column. */}
-            <div className="lg:pr-[22rem]">
+            <div className="lg:pr-[21rem]">
                 <DangerZone>
                     {underway && (
                         <DangerRow

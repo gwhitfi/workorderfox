@@ -15,7 +15,7 @@ import { DeliveryMethod } from "@/generated/prisma/enums";
 import { Button, ButtonLink } from "@/components/Button";
 import { useToast } from "@/components/Toaster";
 import { PrinterIcon, SendIcon } from "@/components/Icons";
-import { buttonClass, cardClass, cardTitleClass, noticeClass, textLinkClass } from "@/lib/ui";
+import { buttonClass, cardTitleClass, noticeClass, textLinkClass } from "@/lib/ui";
 import { inputClass } from "@/lib/defaults";
 
 type Contractor = { id: string; name: string; email: string | null };
@@ -330,8 +330,11 @@ export default function StatusActions({
     }
 
     return (
-        // A faint accent edge sets the page's one main action apart from the plain cards around it.
-        <section aria-labelledby="next-step-title" className={`${cardClass} border-accent/35`}>
+        // The focus tone sets the page's one main action apart from the plain cards around it.
+        <section
+            aria-labelledby="next-step-title"
+            className="tone-focus rounded-xl border border-line bg-background shadow-lg shadow-black/10"
+        >
             <div className="p-4 sm:p-5">
                 <h2 id="next-step-title" className={cardTitleClass}>
                     {status === "CLOSED" || status === "CANCELLED" || archived ? "Status" : "Next step"}

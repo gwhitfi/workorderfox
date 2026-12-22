@@ -36,7 +36,6 @@ export default async function ContractorWorkOrderList({
 
     return (
         <main id="main" className="mx-auto max-w-5xl px-4 pt-5 pb-12 text-foreground sm:pt-8">
-            {/* Standard light/dark only: the theme script never applies Settings palettes on /wo/ pages. */}
             <div className="mb-4 flex items-center justify-between gap-3">
                 <p className="min-w-0 truncate text-sm font-medium text-muted">{orgName}</p>
                 <div className="-mr-2 shrink-0 print:hidden">

@@ -52,7 +52,7 @@ export function ListHeader({
     return (
         <div
             role="row"
-            className={`sr-only gap-4 text-xs font-medium uppercase tracking-wide list-wide:not-sr-only list-wide:grid list-wide:px-4! list-wide:py-2.5! ${tint ? "text-muted" : "text-subtle"} ${tint ?? "bg-surface-hover/50"} ${cols}`}
+            className={`sr-only gap-4 text-xs font-medium uppercase tracking-wide list-wide:not-sr-only list-wide:grid list-wide:px-5! list-wide:py-2.5! ${tint ? "text-muted" : "text-subtle"} ${tint ?? "bg-strip"} ${cols}`}
         >
             {labels.map((label, i) =>
                 typeof label === "string" ? (
@@ -98,7 +98,7 @@ export function ListRow({ cols, children }: { cols: string; children: React.Reac
     return (
         <div role="row" className="relative transition-colors hover:bg-surface-hover/60">
             <div
-                className={`flex flex-col gap-1 px-4 py-3 text-sm list-wide:grid list-wide:items-center list-wide:gap-4 list-wide:py-3.5 ${cols}`}
+                className={`flex flex-col gap-1 px-4 py-3.5 text-sm list-wide:grid list-wide:items-center list-wide:gap-4 list-wide:px-5 ${cols}`}
             >
                 {children}
             </div>

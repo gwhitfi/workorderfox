@@ -1,44 +1,72 @@
 "use client";
 
 import { useState } from "react";
-import { CheckIcon, LinkIcon, SendIcon } from "./Icons";
-import { PriorityBadge } from "./StatusBadge";
+import { CheckIcon, SendIcon, XIcon } from "./Icons";
+import {
+    AppWindow,
+    AreaCard,
+    ContractorScreen,
+    type Fact,
+    FilledField,
+    FormRow,
+    JobHeader,
+    NextStep,
+    ProgressBar,
+    ScreenTitle,
+} from "./landing/AppScreens";
+import PhoneFrame from "./landing/PhoneFrame";
+import { CONTRACTOR, HEATER, PROPERTY, TENANT, heaterArea } from "./landing/story";
+import Steps from "./Steps";
+import { buttonClass, cardClass } from "@/lib/ui";
 
+// `example` is what the step adds to the job in the pictures; each one carries on from the last.
 const STEPS = [
     {
         title: "Add a property",
         description: "Save the address and its units once, so the next repair is quick to write up.",
+        example: PROPERTY.name,
     },
     {
         title: "Add a contractor",
         description: "Save each contractor's phone number and email address. Star the ones you use most.",
+        example: CONTRACTOR.name,
     },
     {
-        title: "Create and send",
-        description: "Create the work order room by room, set a due date, and email your contractor a link.",
+        title: "Write up the work",
+        description: "Pick the property and the contractor, set a due date, and list the work room by room.",
+        example: HEATER.title,
     },
     {
-        title: "Follow through to completion",
-        description: "Contractors check items off from their phone. You check for updates, review it and close it out.",
+        title: "Send it",
+        description:
+            "Your contractor gets a link by email. They check items off from their phone while you follow along.",
+        example: `Sent to ${CONTRACTOR.name}`,
     },
 ];
 
-// The landing page's walkthrough: the four steps as a list beside a picture of that step in the app. The pictures
-// are drawn with the app's own styles, so they're sharp, readable and follow light and dark mode.
+// The landing page's walkthrough: the four steps across the top and, under them, the app's screen for the open step.
+// All four follow one job (src/components/landing/story.ts), so what's added in a step shows up in the next ones.
 export default function HowItWorks(): React.ReactElement {
     const [index, setIndex] = useState(0);
 
     return (
-        <section aria-labelledby="how-it-works-title" className="mx-auto max-w-5xl px-4 py-20 sm:py-24">
-            <p className="text-sm font-semibold text-accent-ink">How it works</p>
-            <h2 id="how-it-works-title" className="mt-2 max-w-xl text-3xl font-semibold tracking-tight sm:text-4xl">
-                Sending and tracking a work order from start to finish
+        <section
+            aria-labelledby="how-it-works-title"
+            className="mx-auto max-w-[76rem] px-4 pt-12 pb-16 sm:px-6 sm:pb-20 lg:px-8 lg:pb-28"
+        >
+            <h2
+                id="how-it-works-title"
+                className="max-w-[14ch] text-[2.5rem] leading-[1.02] font-semibold tracking-tight text-balance sm:max-w-none sm:text-5xl lg:text-6xl"
+            >
+                Send a work order in 4 steps
             </h2>
 
-            <div className="mt-10 grid gap-8 lg:grid-cols-[19rem_minmax(0,1fr)] lg:items-start">
-                <ol className="flex flex-col gap-2">
+            <div className="mt-8 grid grid-cols-1 gap-5 sm:mt-10 sm:gap-8 lg:mt-14">
+                {/* The open step is the filled one; finished steps have a green check. */}
+                <ol className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
                     {STEPS.map((step, i) => {
                         const active = i === index;
+                        const past = i < index;
                         return (
                             <li key={step.title}>
                                 <button
@@ -46,27 +74,28 @@ export default function HowItWorks(): React.ReactElement {
                                     onClick={() => setIndex(i)}
                                     aria-current={active ? "step" : undefined}
                                     aria-controls="how-it-works-preview"
-                                    className={`flex w-full gap-3 rounded-xl border p-4 text-left transition-colors hover:cursor-pointer ${
-                                        active
-                                            ? "border-accent/50 bg-accent/[0.07]"
-                                            : "border-transparent hover:border-line hover:bg-surface"
+                                    className={`group flex h-full w-full flex-col rounded-2xl p-4 text-left transition-colors hover:cursor-pointer sm:p-5 ${
+                                        active ? "bg-surface" : "hover:bg-surface/50"
                                     }`}
                                 >
                                     <span
-                                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
-                                            active ? "bg-accent text-on-accent" : "bg-surface-hover text-muted"
-                                        }`}
+                                        className={`flex h-7 w-7 items-center justify-center rounded-full text-sm font-semibold tabular-nums ${active ? "bg-accent text-on-accent" : past ? "bg-success/15 text-success" : "bg-foreground/10 text-muted"}`}
                                     >
-                                        {i + 1}
+                                        {past ? <CheckIcon size={15} strokeWidth={3} /> : i + 1}
                                     </span>
-                                    <span>
-                                        <span
-                                            className={`block font-medium ${active ? "text-foreground" : "text-secondary"}`}
-                                        >
-                                            {step.title}
-                                        </span>
-                                        <span className="mt-1 block text-sm text-muted">
-                                            {step.description}
+                                    <span
+                                        className={`mt-3 block text-base font-semibold tracking-tight text-balance sm:text-lg ${active ? "text-foreground" : "text-muted group-hover:text-foreground"}`}
+                                    >
+                                        {step.title}
+                                    </span>
+                                    <span className="mt-1.5 hidden text-sm leading-relaxed text-muted sm:block">
+                                        {step.description}
+                                    </span>
+                                    <span
+                                        className={`mt-auto hidden pt-4 text-[0.8125rem] sm:block ${active || past ? "text-foreground" : "text-muted"}`}
+                                    >
+                                        <span className="inline-flex items-center gap-1.5 rounded-full bg-foreground/8 px-2.5 py-1 font-medium">
+                                            {step.example}
                                         </span>
                                     </span>
                                 </button>
@@ -75,24 +104,18 @@ export default function HowItWorks(): React.ReactElement {
                     })}
                 </ol>
 
-                <figure
-                    id="how-it-works-preview"
-                    aria-live="polite"
-                    className="overflow-hidden rounded-xl border border-line bg-background shadow-xl shadow-black/10"
-                >
-                    <div className="flex items-center gap-1.5 border-b border-line bg-surface-hover/50 px-4 py-2.5">
-                        <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-line-strong" />
-                        <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-line-strong" />
-                        <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-line-strong" />
-                        <figcaption className="ml-3 truncate text-xs text-subtle">
-                            Step {index + 1} of {STEPS.length}: {STEPS[index].title}
-                        </figcaption>
-                    </div>
-                    <div className="min-h-[22rem] p-5 sm:p-8" aria-hidden>
+                <p className="text-sm text-muted sm:hidden" aria-live="polite">
+                    {STEPS[index].description}
+                </p>
+                <figure id="how-it-works-preview" className="relative min-w-0 cursor-default select-none">
+                    <figcaption className="sr-only" aria-live="polite">
+                        Step {index + 1} of {STEPS.length}: {STEPS[index].title}. {STEPS[index].example}.
+                    </figcaption>
+                    <div aria-hidden>
                         {index === 0 && <PropertyStep />}
                         {index === 1 && <ContractorStep />}
-                        {index === 2 && <WorkOrderStep />}
-                        {index === 3 && <FinishStep />}
+                        {index === 2 && <WorkStep />}
+                        {index === 3 && <SendStep />}
                     </div>
                 </figure>
             </div>
@@ -100,159 +123,160 @@ export default function HowItWorks(): React.ReactElement {
     );
 }
 
-// The small building blocks of the step pictures.
-const card = "rounded-xl border border-line bg-surface";
-const label = "text-[11px] font-medium text-muted";
-const input = "mt-1 rounded-md border border-line-strong bg-surface px-3 py-2 text-sm text-foreground";
+// One height for every step on wide screens, so the page doesn't jump; longer screens run off the bottom.
+const screen = "overflow-hidden p-4 sm:p-6 lg:h-[39rem] lg:px-8 lg:py-7";
 
 function PropertyStep() {
     return (
-        <div className={`${card} mx-auto max-w-md p-5`}>
-            <p className="text-base font-semibold text-foreground">New property</p>
-            <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_8rem]">
-                <div>
-                    <p className={label}>Name</p>
-                    <p className={input}>Pelham Court</p>
+        <AppWindow path="/properties/new" active="Properties">
+            <div className={screen}>
+                <div className="mx-auto max-w-3xl">
+                    <ScreenTitle
+                        title="New property"
+                        subtitle="A house, a building or a commercial space you manage."
+                    />
+                    <div className={`${cardClass} flex flex-col gap-5 p-4 sm:p-6`}>
+                        <FormRow title="The property">
+                            <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_10rem]">
+                                <FilledField label="Name" value={PROPERTY.name} />
+                                <FilledField label="Type" value={PROPERTY.type} />
+                            </div>
+                        </FormRow>
+                        <FormRow title="Address">
+                            <FilledField label="Street address" value={PROPERTY.street} />
+                            <div className="grid grid-cols-[minmax(0,1fr)_4rem_5.5rem] gap-3">
+                                <FilledField label="City" value={PROPERTY.city} />
+                                <FilledField label="State" value={PROPERTY.state} />
+                                <FilledField label="Zip code" value={PROPERTY.zip} />
+                            </div>
+                        </FormRow>
+                        <FormRow title="Units">
+                            <div className="flex flex-wrap gap-2">
+                                {PROPERTY.units.map((unit) => (
+                                    <span
+                                        key={unit}
+                                        className="flex items-center gap-2 rounded-full border border-line-strong bg-surface py-1 pr-2.5 pl-3 text-sm"
+                                    >
+                                        Unit {unit}
+                                        <XIcon size={12} className="text-subtle" />
+                                    </span>
+                                ))}
+                            </div>
+                        </FormRow>
+                    </div>
+                    <FormFoot label="Add property" />
                 </div>
-                <div>
-                    <p className={label}>Type</p>
-                    <p className={input}>Apartment</p>
-                </div>
             </div>
-            <div className="mt-3">
-                <p className={label}>Street address</p>
-                <p className={input}>300 Pelham Ct, Greenville, SC</p>
-            </div>
-            <p className={`${label} mt-4`}>Units</p>
-            <div className="mt-1.5 flex flex-wrap gap-1.5">
-                {["Unit 1", "Unit 2", "Unit 3", "Unit 4"].map((unit) => (
-                    <span key={unit} className="rounded-full border border-line-strong px-2.5 py-0.5 text-xs text-secondary">
-                        {unit}
-                    </span>
-                ))}
-            </div>
-            <div className="mt-5 flex justify-end">
-                <span className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-on-accent">Add property</span>
-            </div>
-        </div>
+        </AppWindow>
     );
 }
 
 function ContractorStep() {
-    const rows = [
-        { name: "Hill Plumbing", person: "Marcus Hill", star: true },
-        { name: "Upstate Electric", person: "Dana Reyes", star: true },
-        { name: "Fresh Coat Painting", person: "Keisha Grant", star: false },
-    ];
     return (
-        <div className="mx-auto max-w-md">
-            <div className={`${card} p-5`}>
-                <div className="flex items-start justify-between gap-3">
-                    <div>
-                        <p className="text-base font-semibold text-foreground">Hill Plumbing ★</p>
-                        <p className="text-sm text-muted">Marcus Hill · Contractor</p>
+        <AppWindow path="/contacts/new" active="Contacts">
+            <div className={screen}>
+                <div className="mx-auto max-w-3xl">
+                    <ScreenTitle
+                        title="New contact"
+                        subtitle="A contractor you send work to, a tenant, or anyone else you deal with."
+                    />
+                    <div className={`${cardClass} flex flex-col gap-5 p-4 sm:p-6`}>
+                        <div className="grid grid-cols-3 gap-2">
+                            {["Contractor", "Tenant", "Other"].map((type, i) => (
+                                <span
+                                    key={type}
+                                    className={`flex items-center gap-2 rounded-lg border px-2.5 py-2.5 text-sm font-medium sm:px-3 ${i === 0 ? "border-accent bg-accent/10" : "border-line-strong"}`}
+                                >
+                                    <span
+                                        className={`h-3.5 w-3.5 shrink-0 rounded-full border max-[400px]:hidden ${i === 0 ? "border-4 border-accent" : "border-line-strong"}`}
+                                    />
+                                    {type}
+                                </span>
+                            ))}
+                        </div>
+                        <FormRow title="Name">
+                            <div className="grid grid-cols-2 gap-3">
+                                <FilledField label="First name" value={CONTRACTOR.first} />
+                                <FilledField label="Last name" value={CONTRACTOR.last} />
+                            </div>
+                            <FilledField label="Company" value={CONTRACTOR.company} />
+                        </FormRow>
+                        <FormRow title="How to reach them">
+                            <div className="grid gap-3 sm:grid-cols-2">
+                                <FilledField label="Phone" value={CONTRACTOR.phone} />
+                                <FilledField label="Email" value={CONTRACTOR.email} hint="Work orders are sent here." />
+                            </div>
+                        </FormRow>
                     </div>
-                    <span className="rounded-full border border-line-strong px-2 py-0.5 text-xs text-muted">
-                        2 open
-                    </span>
-                </div>
-                <div className="mt-4 grid gap-1 text-sm">
-                    <p className="text-secondary underline decoration-line-strong underline-offset-2">(864) 555-0102</p>
-                    <p className="text-secondary underline decoration-line-strong underline-offset-2">
-                        marcus@hillplumbing.example
-                    </p>
+                    <FormFoot label="Add contact" />
                 </div>
             </div>
-            <div className={`${card} mt-4 divide-y divide-line`}>
-                {rows.map((row) => (
-                    <div key={row.name} className="flex items-center justify-between px-4 py-2.5 text-sm">
-                        <span className="font-medium text-foreground">
-                            {row.name}
-                            {row.star && <span className="ml-1.5 text-secondary">★</span>}
-                        </span>
-                        <span className="text-muted">{row.person}</span>
-                    </div>
-                ))}
-            </div>
+        </AppWindow>
+    );
+}
+
+function FormFoot({ label }: { label: string }) {
+    return (
+        <div className="mt-6 flex justify-end gap-2 border-t border-line pt-5">
+            <span className={buttonClass({ variant: "primary" })}>{label}</span>
+            <span className={buttonClass({ variant: "ghost" })}>Cancel</span>
         </div>
     );
 }
 
-function WorkOrderStep() {
+const FACTS: Fact[] = [
+    { label: "Property", value: HEATER.property, lines: [PROPERTY.street, HEATER.cityLine] },
+    { label: "Contractor", value: CONTRACTOR.name, lines: [CONTRACTOR.phone, CONTRACTOR.email] },
+    { label: "Tenant", value: TENANT.name, lines: [TENANT.phone] },
+];
+
+const WHERE = `${HEATER.property} · ${CONTRACTOR.name}`;
+
+function WorkStep() {
     return (
-        <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_14rem]">
-            <div>
-                <p className="text-xs text-muted">#2026-1024 · Draft</p>
-                <p className="mt-1 text-lg font-semibold text-foreground">Leak under kitchen sink</p>
-                <p className="text-sm text-muted">812 Augusta St, Unit A · Hill Plumbing</p>
-                <div className={`${card} mt-4`}>
-                    <p className="border-b border-line px-4 py-2.5 text-sm font-semibold text-foreground">Kitchen</p>
-                    {[
-                        { text: "Replace the P-trap and supply lines", badge: "High" },
-                        { text: "Check the dishwasher drain connection", badge: null },
-                        { text: "Replace water-damaged cabinet floor", badge: null },
-                    ].map((item) => (
-                        <div key={item.text} className="flex items-center gap-3 border-b border-line px-4 py-2.5 last:border-b-0">
-                            <span className="min-w-0 flex-1 text-sm text-foreground">{item.text}</span>
-                            {item.badge && <PriorityBadge priority="HIGH" />}
-                        </div>
-                    ))}
+        <AppWindow path="/work-orders" active="Work orders">
+            <div className={screen}>
+                <JobHeader job={{ ...HEATER, status: "DRAFT" }} where={WHERE} facts={FACTS}>
+                    <Steps steps={["Details", "The work", "Send"]} current={2} className="" />
+                </JobHeader>
+                <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_16rem]">
+                    <AreaCard area={heaterArea(0)} building split addItem />
+                    <NextStep actions={[{ label: "Send by email", icon: <SendIcon /> }]}>
+                        Ready to send to <strong className="font-medium text-foreground">{CONTRACTOR.name}</strong>.
+                        They get an email with a link to check off the work. No account needed.
+                    </NextStep>
                 </div>
             </div>
-            <div className={`${card} self-start p-4`}>
-                <p className="text-[11px] font-medium uppercase tracking-wide text-subtle">Next step</p>
-                <p className="mt-1.5 text-sm text-secondary">Ready to send to Marcus Hill.</p>
-                <p className="mt-3 flex items-center justify-center gap-2 rounded-md bg-accent py-2 text-sm font-medium text-on-accent">
-                    <SendIcon size={14} />
-                    Send by email
-                </p>
-                <p className="mt-3 flex items-center gap-1.5 text-xs text-muted">
-                    <LinkIcon size={12} />
-                    They get a link. No app needed.
-                </p>
-            </div>
-        </div>
+        </AppWindow>
     );
 }
 
-function FinishStep() {
-    const items = [
-        { text: "Replace the P-trap and supply lines", done: true },
-        { text: "Check the dishwasher drain connection", done: true },
-        { text: "Replace water-damaged cabinet floor", done: true },
-    ];
+// Both ends of a sent job: the office's page, and what the contractor's link opens on their phone.
+function SendStep() {
     return (
-        <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_14rem]">
-            <div>
-                <p className="text-xs text-muted">#2026-1024 · Completed</p>
-                <p className="mt-1 text-lg font-semibold text-foreground">Leak under kitchen sink</p>
-                <div className="mt-3 flex items-center gap-3">
-                    <div className="h-1.5 flex-1 rounded-full bg-success" />
-                    <span className="text-sm text-muted">3 of 3 done</span>
+        <div className="lg:pr-24">
+            <AppWindow path="/work-orders" active="Work orders">
+                <div className={`${screen} lg:pr-52`}>
+                    <JobHeader job={{ ...HEATER, status: "SENT" }} where={WHERE}>
+                        <ProgressBar done={0} total={5} />
+                    </JobHeader>
+                    <div className="mt-5">
+                        <NextStep
+                            primary={false}
+                            actions={[{ label: "Mark as completed" }, { label: "Resend email", icon: <SendIcon /> }]}
+                        >
+                            Sent to <strong className="font-medium text-foreground">{CONTRACTOR.name}</strong>. Waiting
+                            for them to start.
+                        </NextStep>
+                    </div>
+                    <div className="mt-5 max-lg:hidden">
+                        <AreaCard area={heaterArea(0)} />
+                    </div>
                 </div>
-                <div className={`${card} mt-4`}>
-                    {items.map((item) => (
-                        <div key={item.text} className="flex items-center gap-3 border-b border-line px-4 py-2.5 last:border-b-0">
-                            <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded bg-success/15 text-success">
-                                <CheckIcon size={10} strokeWidth={3} />
-                            </span>
-                            <span className="min-w-0 flex-1 text-sm text-muted">{item.text}</span>
-                            <span className="text-xs font-medium text-success">Done Nov 6</span>
-                        </div>
-                    ))}
-                </div>
-                <p className="mt-3 rounded-md border-l-2 border-accent/50 bg-surface-hover/50 px-3 py-2 text-sm text-secondary">
-                    <span className="block text-xs text-muted">Contractor note</span>
-                    Cabinet floor swapped for moisture-resistant board.
-                </p>
-            </div>
-            <div className={`${card} self-start p-4`}>
-                <p className="text-[11px] font-medium uppercase tracking-wide text-subtle">Next step</p>
-                <p className="mt-1.5 text-sm text-secondary">The work is marked complete. Review it, then close it out.</p>
-                <p className="mt-3 rounded-md bg-accent py-2 text-center text-sm font-medium text-on-accent">
-                    Close work order
-                </p>
-            </div>
+            </AppWindow>
+            <PhoneFrame className="mx-auto -mt-10 w-[17rem] lg:absolute lg:right-0 lg:-bottom-8 lg:mt-0 lg:w-[17.75rem]">
+                <ContractorScreen job={{ ...HEATER, status: "SENT" }} area={heaterArea(0)} />
+            </PhoneFrame>
         </div>
     );
 }

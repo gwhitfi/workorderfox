@@ -21,7 +21,7 @@ export default function Loading() {
                         <div className="h-6 w-20 rounded bg-surface-hover" />
                         {[0, 1].map((card) => (
                             <div key={card} className="rounded-xl border border-line bg-surface">
-                                <div className="h-11 rounded-t-xl border-b border-line bg-surface-hover/40" />
+                                <div className="h-11 rounded-t-xl border-b border-line bg-strip" />
                                 {[0, 1, 2].map((row) => (
                                     <div key={row} className="flex items-center gap-3 px-4 py-3.5">
                                         <div className="h-5 w-5 rounded-full bg-surface-hover/70" />

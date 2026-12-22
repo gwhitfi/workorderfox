@@ -176,8 +176,8 @@ export default function Privacy(): React.ReactElement {
             <Section title="Cookies and browser storage">
                 <P>
                     Clerk sets cookies to keep you signed in. Blocking them means you can&apos;t sign in. Your
-                    browser&apos;s local storage holds only your light/dark theme and color palette choice. There are no
-                    advertising or analytics cookies.{" "}
+                    browser&apos;s local storage holds only your light/dark theme choice. There are no advertising or
+                    analytics cookies.{" "}
                     <Link href="/demo" className={LINK}>
                         The demo
                     </Link>{" "}

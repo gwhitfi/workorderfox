@@ -30,8 +30,8 @@ export const metadata: Metadata = {
 };
 
 // Clerk's sign-in, sign-up, user menu and organization widgets in Work Order Fox's colors and font. The values are the
-// --ck-* aliases of the theme colors (globals.css), so the widgets follow light and dark mode and the chosen palette
-// along with the app. (Clerk uses names like --accent internally, so the theme's own names can't be passed.)
+// --ck-* aliases of the theme colors (globals.css), so the widgets follow light and dark mode along with the app.
+// (Clerk uses names like --accent internally, so the theme's own names can't be passed.)
 const clerkAppearance = {
     variables: {
         colorPrimary: "var(--ck-accent)",

@@ -87,8 +87,8 @@ export const EMAIL_STATUS_LABELS: Record<string, string> = {
     SKIPPED: "Not sent",
 };
 
-// Only the urgent priorities are marked. Emergency is a solid red pill; High is pink in every palette, kept apart from
-// the orange buttons and the amber "In progress" status.
+// Only the urgent priorities are marked. Emergency is a solid red pill; High is pink, kept apart from the amber
+// "In progress" status.
 export const PRIORITY_STYLES: Record<string, string> = {
     EMERGENCY: "border-danger-strong bg-danger-strong text-white",
     HIGH: "border-priority-high/60 text-priority-high",

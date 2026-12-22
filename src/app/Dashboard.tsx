@@ -8,6 +8,7 @@ import RemindersPrompt from "./RemindersPrompt";
 import PageHeader from "@/components/list/PageHeader";
 import { WorkOrderList } from "@/components/WorkOrderRow";
 import { CheckIcon, ChevronRightIcon } from "@/components/Icons";
+import { StatusBadge } from "@/components/StatusBadge";
 import { OPEN_STATUSES, WORK_ORDER_FILTERS, WORK_ORDER_SORTS } from "@/lib/workOrders";
 import { parseSort, sortLabels, sortRows, type SearchParams } from "@/lib/sorting";
 import { cardClass, pageClass, sectionTitleClass } from "@/lib/ui";
@@ -26,7 +27,7 @@ export default async function Dashboard({
     params: SearchParams;
 }) {
     const base = { organizationId: organization.id, archived: false };
-    // One sort applies to both lists. Without one, each keeps its own order.
+    // One sort applies to both "Needs attention" lists. Without one, each keeps its own order.
     const sort = parseSort(params, WORK_ORDER_SORTS);
     const label = sortLabels("/", params, WORK_ORDER_SORTS, sort);
 
@@ -73,9 +74,10 @@ export default async function Dashboard({
             : 0,
     ]);
 
-    const needsAttention = [...completedOrders, ...overdueOrders].slice(0, 10);
-    const attentionIds = new Set(needsAttention.map((wo) => wo.id));
-    const recentlyUpdated = recentOrders.filter((wo) => !attentionIds.has(wo.id)).slice(0, 5);
+    const toReview = completedOrders.slice(0, 5);
+    const overdue = overdueOrders.slice(0, 10 - toReview.length);
+    const attentionIds = new Set([...toReview, ...overdue].map((wo) => wo.id));
+    const recentlyUpdated = recentOrders.filter((wo) => !attentionIds.has(wo.id)).slice(0, 7);
 
     const steps = [
         { label: "Add your first property", href: "/properties/new", done: propertyCount > 0 },
@@ -88,18 +90,12 @@ export default async function Dashboard({
         <div className="text-foreground">
             <Nav showAi={user.aiEnabled === true} unreadCount={unreadCount} />
             <main id="main" className={pageClass}>
-                <PageHeader
-                    title="Dashboard"
-                    subtitle={organization.name}
-                    actionHref="/work-orders/new"
-                    actionLabel="New work order"
-                />
-
-                {steps.some((s) => !s.done) && <GetStarted steps={steps} />}
+                <PageHeader title="Dashboard" subtitle={organization.name} />
 
                 {unenrolledCount > 0 && <RemindersPrompt />}
 
-                <div className="mb-10 grid grid-cols-2 gap-3 lg:grid-cols-4">
+                {/* One panel split by hairlines, with Overdue as its dark end when there's anything in it. */}
+                <div className="mb-10 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line lg:grid-cols-4">
                     <StatCard
                         label="Drafts"
                         hint="Not sent yet"
@@ -131,50 +127,140 @@ export default async function Dashboard({
                     />
                 </div>
 
-                <section aria-labelledby="attention-title" className="mb-10">
-                    <SectionHeading
-                        id="attention-title"
-                        title="Needs attention"
-                        description="Completed work waiting to be closed out, and open work past its due date."
-                    />
-                    {needsAttention.length > 0 ? (
-                        <WorkOrderList
-                            workOrders={sortRows(needsAttention, WORK_ORDER_SORTS, sort)}
-                            label={label}
-                            tableLabel="Needs attention"
+                {/* The work that needs someone on the left; setup and what just changed on the right. */}
+                <div className="grid items-start gap-10 xl:grid-cols-[minmax(0,1fr)_20rem] xl:gap-8">
+                    <section aria-labelledby="attention-title" className="min-w-0">
+                        <SectionHeading
+                            id="attention-title"
+                            title="Needs attention"
+                            description="Completed work waiting to be closed out, and open work past its due date."
                         />
-                    ) : (
-                        <div className={`${cardClass} flex items-center gap-3 px-4 py-4 text-sm sm:px-5`}>
-                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-success/15 text-success">
-                                <CheckIcon size={16} />
-                            </span>
-                            <p className="text-muted">
-                                <span className="font-medium text-foreground">All caught up.</span> Nothing is overdue
-                                or waiting for review.
-                            </p>
-                        </div>
-                    )}
-                </section>
+                        {toReview.length + overdue.length === 0 ? (
+                            <div className={`${cardClass} flex items-center gap-3 px-4 py-4 text-sm sm:px-5`}>
+                                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-success/15 text-success">
+                                    <CheckIcon size={16} />
+                                </span>
+                                <p className="text-muted">
+                                    <span className="font-medium text-foreground">All caught up.</span> Nothing is
+                                    overdue or waiting for review.
+                                </p>
+                            </div>
+                        ) : (
+                            <div className="flex flex-col gap-6">
+                                {toReview.length > 0 && (
+                                    <AttentionGroup
+                                        title="To review"
+                                        count={completedCount}
+                                        dot="bg-status-completed"
+                                        href="/work-orders?status=completed"
+                                    >
+                                        <WorkOrderList
+                                            workOrders={sortRows(toReview, WORK_ORDER_SORTS, sort)}
+                                            label={label}
+                                            tableLabel="To review"
+                                            hideStatus
+                                        />
+                                    </AttentionGroup>
+                                )}
+                                {overdue.length > 0 && (
+                                    <AttentionGroup
+                                        title="Overdue"
+                                        count={overdueCount}
+                                        dot="bg-danger"
+                                        href="/work-orders?status=overdue"
+                                    >
+                                        <WorkOrderList
+                                            workOrders={sortRows(overdue, WORK_ORDER_SORTS, sort)}
+                                            label={label}
+                                            tableLabel="Overdue"
+                                        />
+                                    </AttentionGroup>
+                                )}
+                            </div>
+                        )}
+                    </section>
 
-                <section aria-labelledby="recent-title">
-                    <SectionHeading id="recent-title" title="Recently updated" href="/work-orders" />
-                    {recentlyUpdated.length === 0 ? (
-                        <p className="rounded-xl border border-dashed border-line-strong/60 px-4 py-4 text-sm text-muted">
-                            {workOrderCount === 0
-                                ? "No work orders yet. Create one to see it here."
-                                : "Nothing else changed recently."}
-                        </p>
-                    ) : (
-                        <WorkOrderList
-                            workOrders={sortRows(recentlyUpdated, WORK_ORDER_SORTS, sort)}
-                            label={label}
-                            tableLabel="Recently updated"
-                        />
-                    )}
-                </section>
+                    <div className="flex min-w-0 flex-col gap-8 max-xl:contents">
+                        {steps.some((s) => !s.done) && (
+                            <div className="max-xl:-order-1">
+                                <GetStarted steps={steps} />
+                            </div>
+                        )}
+                        <section aria-labelledby="recent-title">
+                            <SectionHeading id="recent-title" title="Recently updated" href="/work-orders" />
+                            {recentlyUpdated.length === 0 ? (
+                                <p className="rounded-xl border border-dashed border-line-strong/60 px-4 py-4 text-sm text-muted">
+                                    {workOrderCount === 0
+                                        ? "No work orders yet. Create one to see it here."
+                                        : "Nothing else changed recently."}
+                                </p>
+                            ) : (
+                                <ul className={`${cardClass} divide-y divide-line overflow-hidden`}>
+                                    {recentlyUpdated.map((wo) => (
+                                        <li key={wo.id}>
+                                            <Link
+                                                href={`/work-orders/${wo.id}`}
+                                                className="block px-4 py-3 transition-colors hover:bg-surface-hover/60"
+                                            >
+                                                <span className="line-clamp-1 text-sm font-medium text-foreground">
+                                                    {wo.title ?? "Untitled work order"}
+                                                </span>
+                                                <span className="mt-0.5 line-clamp-1 text-[0.8125rem] text-muted">
+                                                    {wo.property.addressLine1}
+                                                </span>
+                                                <span className="mt-2 flex items-center justify-between gap-2">
+                                                    <StatusBadge status={wo.status} />
+                                                    <span className="text-[0.8125rem] tabular-nums text-subtle">
+                                                        #{wo.jobNumber}
+                                                    </span>
+                                                </span>
+                                            </Link>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </section>
+                    </div>
+                </div>
 
                 {user.aiEnabled === null && <AiPrompt />}
             </main>
+        </div>
+    );
+}
+
+// One kind of work that needs someone: its name, how many there are, and a link to all of them.
+function AttentionGroup({
+    title,
+    count,
+    dot,
+    href,
+    children,
+}: {
+    title: string;
+    count: number;
+    dot: string;
+    href: string;
+    children: React.ReactNode;
+}) {
+    return (
+        <div>
+            <div className="mb-2 flex items-center justify-between gap-3">
+                <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                    <span aria-hidden className={`h-2 w-2 rounded-full ${dot}`} />
+                    {title}
+                    <span className="font-normal text-subtle">{count}</span>
+                </h3>
+                <Link
+                    href={href}
+                    aria-label={`View all: ${title}`}
+                    className="inline-flex items-center gap-0.5 text-sm text-muted hover:text-foreground"
+                >
+                    View all
+                    <ChevronRightIcon size={14} />
+                </Link>
+            </div>
+            {children}
         </div>
     );
 }
@@ -229,8 +315,8 @@ function StatCard({
     return (
         <Link
             href={href}
-            className={`${cardClass} group flex flex-col p-4 transition-colors hover:border-line-hover sm:p-5 ${
-                alert ? "border-danger/40" : ""
+            className={`group flex flex-col p-4 transition-colors sm:p-6 ${
+                alert ? "tone-focus bg-background hover:bg-surface-hover" : "bg-surface hover:bg-surface-hover/60"
             }`}
         >
             <span className="flex items-center gap-2 text-sm font-medium text-secondary">
@@ -238,13 +324,13 @@ function StatCard({
                 {label}
             </span>
             <span
-                className={`mt-2 text-3xl font-semibold tabular-nums tracking-tight ${
+                className={`mt-3 text-4xl font-semibold tabular-nums tracking-tight sm:text-[2.75rem] sm:leading-none ${
                     alert ? "text-danger" : value > 0 ? "text-foreground" : "text-subtle"
                 }`}
             >
                 {value}
             </span>
-            <span className="mt-1 text-[0.8125rem] text-muted">{hint}</span>
+            <span className="mt-2 text-[0.8125rem] text-muted">{hint}</span>
         </Link>
     );
 }
@@ -253,7 +339,7 @@ function GetStarted({ steps }: { steps: { label: string; href: string; done: boo
     const doneCount = steps.filter((s) => s.done).length;
 
     return (
-        <section aria-labelledby="get-started-title" className={`${cardClass} mb-8 p-4 sm:p-5`}>
+        <section aria-labelledby="get-started-title" className={`${cardClass} p-4 sm:p-5`}>
             <div className="mb-3 flex items-center justify-between gap-3">
                 <h2 id="get-started-title" className="font-semibold">
                     Get set up
@@ -272,7 +358,7 @@ function GetStarted({ steps }: { steps: { label: string; href: string; done: boo
             >
                 <div className="h-full rounded-full bg-accent-ink" style={{ width: `${(doneCount / steps.length) * 100}%` }} />
             </div>
-            <ol className="grid gap-1 sm:grid-cols-2">
+            <ol className="grid gap-1 sm:grid-cols-2 xl:grid-cols-1">
                 {steps.map((step) => (
                     <li key={step.label}>
                         {step.done ? (

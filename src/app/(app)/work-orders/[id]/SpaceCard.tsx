@@ -178,187 +178,200 @@ export default function SpaceCard({
     ];
 
     return (
-        <li aria-labelledby={headingId} className={cardClass}>
-            <div
-                className={`flex items-center gap-2 bg-surface-hover/40 py-1.5 pr-1.5 pl-4 ${folded ? "rounded-xl" : "rounded-t-xl border-b border-line"}`}
-            >
-                <h3 id={headingId} className="flex min-w-0 flex-1 items-center gap-2 font-semibold">
-                    {!readOnly && renaming ? (
-                        <input
-                            value={nameDraft}
-                            onChange={(e) => setNameDraft(e.target.value)}
-                            onKeyDown={(e) => {
-                                if (e.key === "Enter") {
-                                    skipNameBlur.current = true;
-                                    handleRename();
-                                }
-                                if (e.key === "Escape") {
-                                    skipNameBlur.current = true;
-                                    setRenaming(false);
-                                }
-                            }}
-                            onBlur={() => {
-                                if (skipNameBlur.current) {
-                                    skipNameBlur.current = false;
-                                    return;
-                                }
-                                handleRename();
-                            }}
-                            maxLength={100}
-                            autoFocus
-                            aria-label={`New name for ${area.name}`}
-                            className={`${inputClass} h-9 py-1 font-semibold`}
-                        />
-                    ) : (
-                        <span className="min-w-0 [overflow-wrap:anywhere]">{area.name}</span>
-                    )}
-                    {area.lineItems.length > 0 && !renaming && (
-                        <span
-                            className={`inline-flex shrink-0 items-center gap-1 text-[0.8125rem] font-normal ${allDone && !building ? "text-success" : "text-muted"}`}
-                        >
-                            {building ? (
-                                `${area.lineItems.length} ${area.lineItems.length === 1 ? "item" : "items"}`
-                            ) : (
-                                <>
-                                    {allDone && <CheckIcon size={12} />}
-                                    {doneCount} of {area.lineItems.length} done
-                                </>
-                            )}
-                        </span>
-                    )}
-                </h3>
-                {area.lineItems.length > 0 && !renaming && !building && (
-                    // A chevron beside the menu, so a long area name keeps the room.
-                    <button
-                        type="button"
-                        onClick={() => setFoldChoice(!folded)}
-                        aria-expanded={!folded}
-                        aria-controls={itemsId}
-                        aria-label={`${folded ? "Show" : "Hide"} the items in ${area.name}`}
-                        title={folded ? "Show items" : "Hide items"}
-                        className={iconButtonClass({ size: "sm" })}
-                    >
-                        <ChevronDownIcon size={15} className={folded ? "" : "rotate-180"} />
-                    </button>
-                )}
-                {!readOnly && <ActionMenu label={`Actions for ${area.name}`} actions={areaActions} />}
-            </div>
-
-            {confirmingArea && !readOnly && (
-                <ConfirmStrip
-                    message={
-                        area.lineItems.length > 0
-                            ? `Remove “${area.name}” and its ${area.lineItems.length} ${area.lineItems.length === 1 ? "item" : "items"}? Their photos and notes are deleted too.`
-                            : `Remove “${area.name}”?`
-                    }
-                    confirmLabel="Remove area"
-                    pending={busy}
-                    onConfirm={() => {
-                        setConfirmingArea(false);
-                        onRemove(area.id);
-                    }}
-                    onCancel={() => setConfirmingArea(false)}
-                />
-            )}
-
-            {area.lineItems.length > 0 && !folded && (
-                <ul id={itemsId} className="divide-y divide-line px-4">
-                    {area.lineItems.map((item, i) => (
-                        <ItemRow
-                            key={item.id}
-                            item={item}
-                            first={i === 0}
-                            last={i === area.lineItems.length - 1}
-                            readOnly={readOnly}
-                            showPhotos={showPhotos}
-                            actions={actions}
-                            building={building}
-                            onToggleItem={onToggleItem}
-                        />
-                    ))}
-                </ul>
-            )}
-
-            {error && (
-                <p role="alert" className="px-4 pb-3 text-sm text-danger">
-                    {error}
-                </p>
-            )}
-
-            {!readOnly && !adding && !folded && (
-                <div className="border-t border-line px-2 py-1.5">
-                    <Button
-                        variant="accent-ghost"
-                        size="sm"
-                        data-demo-guide="add-item"
-                        onClick={() => setAdding(true)}
-                    >
-                        <PlusIcon />
-                        Add item
-                    </Button>
-                </div>
-            )}
-
-            {!readOnly && adding && (
+        // Wide enough, the area's name and menu sit in a column beside its items; narrower, above them.
+        <li aria-labelledby={headingId} className={`${cardClass} @container relative focus-within:z-10`}>
+            <div className="@xl:grid @xl:grid-cols-[13.5rem_minmax(0,1fr)]">
                 <div
-                    className="rounded-b-xl border-t border-line bg-background/30 px-4 py-3"
-                    onBlur={(e) => {
-                        if (!description.trim() && !e.currentTarget.contains(e.relatedTarget)) setAdding(false);
-                    }}
+                    className={`flex items-center gap-1 bg-strip py-1.5 pr-1.5 pl-4 @xl:items-start @xl:rounded-l-xl @xl:rounded-tr-none @xl:border-r @xl:border-b-0 @xl:border-line @xl:py-2.5 ${folded ? "rounded-xl" : "rounded-t-xl border-b border-line"}`}
                 >
-                    <label className="block text-sm font-medium text-secondary" htmlFor={`new-item-${area.id}`}>
-                        New item in {area.name}
-                    </label>
-                    <input
-                        id={`new-item-${area.id}`}
-                        ref={inputRef}
-                        value={description}
-                        onChange={(e) => setDescription(e.target.value)}
-                        onKeyDown={(e) => {
-                            if (e.key === "Enter") handleAddItem();
-                            if (e.key === "Escape") setAdding(false);
-                        }}
-                        data-demo-guide="item-input"
-                        placeholder="Describe the work, e.g. Replace the faucet cartridge"
-                        maxLength={1000}
-                        autoFocus
-                        className={`${inputClass} mt-1`}
-                    />
-                    <div className="mt-2 flex flex-wrap items-center gap-2">
-                        <select
-                            value={priority}
-                            onChange={(e) => setPriority(e.target.value)}
-                            aria-label="Priority"
-                            className={`${inputClass} w-auto`}
+                    <h3
+                        id={headingId}
+                        className="flex min-w-0 flex-1 items-center gap-2 font-semibold @xl:flex-col @xl:items-start @xl:gap-0.5 @xl:py-1"
+                    >
+                        {!readOnly && renaming ? (
+                            <input
+                                value={nameDraft}
+                                onChange={(e) => setNameDraft(e.target.value)}
+                                onKeyDown={(e) => {
+                                    if (e.key === "Enter") {
+                                        skipNameBlur.current = true;
+                                        handleRename();
+                                    }
+                                    if (e.key === "Escape") {
+                                        skipNameBlur.current = true;
+                                        setRenaming(false);
+                                    }
+                                }}
+                                onBlur={() => {
+                                    if (skipNameBlur.current) {
+                                        skipNameBlur.current = false;
+                                        return;
+                                    }
+                                    handleRename();
+                                }}
+                                maxLength={100}
+                                autoFocus
+                                aria-label={`New name for ${area.name}`}
+                                className={`${inputClass} h-9 py-1 font-semibold`}
+                            />
+                        ) : (
+                            <span className="min-w-0 [overflow-wrap:anywhere]">{area.name}</span>
+                        )}
+                        {area.lineItems.length > 0 && !renaming && (
+                            <span
+                                className={`inline-flex shrink-0 items-center gap-1 text-[0.8125rem] font-normal ${allDone && !building ? "text-success" : "text-muted"}`}
+                            >
+                                {building ? (
+                                    `${area.lineItems.length} ${area.lineItems.length === 1 ? "item" : "items"}`
+                                ) : (
+                                    <>
+                                        {allDone && <CheckIcon size={12} />}
+                                        {doneCount} of {area.lineItems.length} done
+                                    </>
+                                )}
+                            </span>
+                        )}
+                    </h3>
+                    {area.lineItems.length > 0 && !renaming && !building && (
+                        // A chevron beside the menu, so a long area name keeps the room.
+                        <button
+                            type="button"
+                            onClick={() => setFoldChoice(!folded)}
+                            aria-expanded={!folded}
+                            aria-controls={itemsId}
+                            aria-label={`${folded ? "Show" : "Hide"} the items in ${area.name}`}
+                            title={folded ? "Show items" : "Hide items"}
+                            className={iconButtonClass({ size: "sm" })}
                         >
-                            {Object.entries(PRIORITY_LABELS).map(([value, label]) => (
-                                <option key={value} value={value}>
-                                    {label} priority
-                                </option>
-                            ))}
-                        </select>
-                        <Button
-                            variant="primary"
-                            size="sm"
-                            onClick={() => handleAddItem()}
-                            disabled={!description.trim()}
-                            pending={pending}
-                            pendingLabel="Adding…"
-                        >
-                            Add item
-                        </Button>
-                        {/* With text typed, closing would lose it, so this button adds it first. */}
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            disabled={pending}
-                            onClick={() => (description.trim() ? handleAddItem(true) : setAdding(false))}
-                        >
-                            {description.trim() ? "Add and close" : "Done"}
-                        </Button>
-                    </div>
+                            <ChevronDownIcon size={15} className={folded ? "" : "rotate-180"} />
+                        </button>
+                    )}
+                    {!readOnly && <ActionMenu label={`Actions for ${area.name}`} actions={areaActions} />}
                 </div>
-            )}
+
+                <div className="flex min-w-0 flex-col justify-center">
+                    {folded && (
+                        <p className="hidden px-4 py-3 text-sm text-muted @xl:block">
+                            {area.lineItems.length} {area.lineItems.length === 1 ? "item" : "items"} hidden
+                        </p>
+                    )}
+                    {confirmingArea && !readOnly && (
+                        <ConfirmStrip
+                            message={
+                                area.lineItems.length > 0
+                                    ? `Remove “${area.name}” and its ${area.lineItems.length} ${area.lineItems.length === 1 ? "item" : "items"}? Their photos and notes are deleted too.`
+                                    : `Remove “${area.name}”?`
+                            }
+                            confirmLabel="Remove area"
+                            pending={busy}
+                            onConfirm={() => {
+                                setConfirmingArea(false);
+                                onRemove(area.id);
+                            }}
+                            onCancel={() => setConfirmingArea(false)}
+                        />
+                    )}
+
+                    {area.lineItems.length > 0 && !folded && (
+                        <ul id={itemsId} className="divide-y divide-line px-4">
+                            {area.lineItems.map((item, i) => (
+                                <ItemRow
+                                    key={item.id}
+                                    item={item}
+                                    first={i === 0}
+                                    last={i === area.lineItems.length - 1}
+                                    readOnly={readOnly}
+                                    showPhotos={showPhotos}
+                                    actions={actions}
+                                    building={building}
+                                    onToggleItem={onToggleItem}
+                                />
+                            ))}
+                        </ul>
+                    )}
+
+                    {error && (
+                        <p role="alert" className="px-4 pb-3 text-sm text-danger">
+                            {error}
+                        </p>
+                    )}
+
+                    {!readOnly && !adding && !folded && (
+                        <div className="mt-auto border-t border-line px-2 py-1.5">
+                            <Button
+                                variant="accent-ghost"
+                                size="sm"
+                                data-demo-guide="add-item"
+                                onClick={() => setAdding(true)}
+                            >
+                                <PlusIcon />
+                                Add item
+                            </Button>
+                        </div>
+                    )}
+
+                    {!readOnly && adding && (
+                        <div
+                            className="mt-auto rounded-b-xl border-t border-line bg-background/30 px-4 py-3"
+                            onBlur={(e) => {
+                                if (!description.trim() && !e.currentTarget.contains(e.relatedTarget)) setAdding(false);
+                            }}
+                        >
+                            <label className="block text-sm font-medium text-secondary" htmlFor={`new-item-${area.id}`}>
+                                New item in {area.name}
+                            </label>
+                            <input
+                                id={`new-item-${area.id}`}
+                                ref={inputRef}
+                                value={description}
+                                onChange={(e) => setDescription(e.target.value)}
+                                onKeyDown={(e) => {
+                                    if (e.key === "Enter") handleAddItem();
+                                    if (e.key === "Escape") setAdding(false);
+                                }}
+                                data-demo-guide="item-input"
+                                placeholder="Describe the work, e.g. Replace the faucet cartridge"
+                                maxLength={1000}
+                                autoFocus
+                                className={`${inputClass} mt-1`}
+                            />
+                            <div className="mt-2 flex flex-wrap items-center gap-2">
+                                <select
+                                    value={priority}
+                                    onChange={(e) => setPriority(e.target.value)}
+                                    aria-label="Priority"
+                                    className={`${inputClass} w-auto`}
+                                >
+                                    {Object.entries(PRIORITY_LABELS).map(([value, label]) => (
+                                        <option key={value} value={value}>
+                                            {label} priority
+                                        </option>
+                                    ))}
+                                </select>
+                                <Button
+                                    variant="primary"
+                                    size="sm"
+                                    onClick={() => handleAddItem()}
+                                    disabled={!description.trim()}
+                                    pending={pending}
+                                    pendingLabel="Adding…"
+                                >
+                                    Add item
+                                </Button>
+                                {/* With text typed, closing would lose it, so this button adds it first. */}
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    disabled={pending}
+                                    onClick={() => (description.trim() ? handleAddItem(true) : setAdding(false))}
+                                >
+                                    {description.trim() ? "Add and close" : "Done"}
+                                </Button>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            </div>
         </li>
     );
 }
@@ -549,7 +562,7 @@ function ItemRow({
                         />
                     )}
                     {item.contractorNotes && (
-                        <p className="mt-2 whitespace-pre-line rounded-md border-l-2 border-accent/50 bg-surface-hover/50 px-3 py-2 text-sm text-secondary">
+                        <p className="mt-2 whitespace-pre-line rounded-md border-l-2 border-accent/50 bg-strip px-3 py-2 text-sm text-secondary">
                             <span className="block text-[0.8125rem] font-medium text-muted">Contractor note</span>
                             {item.contractorNotes}
                         </p>

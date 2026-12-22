@@ -10,7 +10,6 @@ import { Tag } from "@/components/StatusBadge";
 import { buttonClass, cardClass, pageClass, textLinkClass } from "@/lib/ui";
 import OrganizationContactForm from "./OrganizationContactForm";
 import AiPreferenceForm from "./AiPreferenceForm";
-import AppearanceSettings from "./AppearanceSettings";
 import NotificationSettings from "./NotificationSettings";
 import { resolveNotificationTypes } from "@/lib/notificationTypes";
 import ApiKeyForm from "./ApiKeyForm";
@@ -38,7 +37,6 @@ const SECTIONS = [
     { id: "api-keys", label: "API keys", group: "Organization" },
     { id: "emails", label: "Recent emails", group: "Organization", adminOnly: true },
     { id: "export", label: "Export data", group: "Organization", adminOnly: true },
-    { id: "appearance", label: "Appearance", group: "You" },
     { id: "notifications", label: "Notifications", group: "You" },
     { id: "fox-bot", label: "Fox Bot", group: "You" },
     { id: "account", label: "Account", group: "You" },
@@ -101,7 +99,7 @@ export default async function Settings() {
             <div className="lg:grid lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-10">
                 <SettingsNav sections={sections} />
 
-                <div className="flex min-w-0 max-w-2xl flex-col gap-10">
+                <div className="flex min-w-0 max-w-4xl flex-col gap-12">
                     <section id="organization" aria-labelledby="organization-title" className="scroll-mt-24">
                         <GroupHeading
                             id="organization-title"
@@ -222,9 +220,6 @@ export default async function Settings() {
                             title="You"
                             description="Only you see these. They don't change anything for others in your organization."
                         />
-                        <div id="appearance" className="scroll-mt-24">
-                            <AppearanceSettings />
-                        </div>
                         <NotificationSettings selected={resolveNotificationTypes(user.notificationTypes)} />
                         <div id="fox-bot" className="scroll-mt-24">
                             <AiPreferenceForm aiEnabled={user.aiEnabled === true} />

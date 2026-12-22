@@ -62,25 +62,24 @@ export default async function WorkOrder({ searchParams }: { searchParams: Promis
                         ? `${workOrders.length} ${noun} matching “${query}”`
                         : `${workOrders.length} ${filter ? WORK_ORDER_FILTERS[filter].label.toLowerCase() : noun}`
                 }
-                actionHref="/work-orders/new"
-                actionLabel="New work order"
             />
 
-            <FilterTabs label="Filter work orders" tabs={filterOptions(filter, sort, query)} />
-
-            <div className="mb-5 flex flex-wrap items-center gap-2">
-                <SearchBox
-                    label="Search work orders"
-                    placeholder="Search by title, address, contractor…"
-                    initial={query}
-                    keep={keepForSearch}
-                />
-                <div className="flex items-center gap-2">
-                    <nav aria-label="Filter work orders" className="md:hidden">
-                        <FilterMenu options={filterOptions(filter, sort, query)} />
-                    </nav>
-                    <MobileSort labels={sortOptions} />
-                    <ListSettings splitView={splitView} colorSections={colorSections} />
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+                <FilterTabs label="Filter work orders" tabs={filterOptions(filter, sort, query)} />
+                <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 md:max-w-sm md:flex-nowrap">
+                    <SearchBox
+                        label="Search work orders"
+                        placeholder="Search by title, address, contractor…"
+                        initial={query}
+                        keep={keepForSearch}
+                    />
+                    <div className="flex items-center gap-2">
+                        <nav aria-label="Filter work orders" className="md:hidden">
+                            <FilterMenu options={filterOptions(filter, sort, query)} />
+                        </nav>
+                        <MobileSort labels={sortOptions} />
+                        <ListSettings splitView={splitView} colorSections={colorSections} />
+                    </div>
                 </div>
             </div>
 

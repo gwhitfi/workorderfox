@@ -32,7 +32,7 @@ export default function PageHeader({
             {eyebrow && <div className="mb-2 flex flex-wrap items-center gap-2">{eyebrow}</div>}
             <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
                 <div className="min-w-0 flex-1">
-                    <h1 className="text-2xl font-semibold tracking-tight text-foreground [overflow-wrap:anywhere] sm:text-[1.75rem] sm:leading-9">
+                    <h1 className="text-[1.625rem] leading-8 font-semibold tracking-tight text-foreground [overflow-wrap:anywhere] sm:text-[2rem] sm:leading-10">
                         {title}
                     </h1>
                     {/* Polite live region: on list pages the count changes as you search or filter. */}

@@ -1,4 +1,4 @@
-import { FOX_DISPATCH, FOX_FRONT, type FoxLayer } from "@/lib/foxShapes";
+import { FOX_DISPATCH, FOX_EDGE, FOX_FRONT, type FoxLayer } from "@/lib/foxShapes";
 
 // The design sheet's two foxes. They keep their own colours on every theme.
 
@@ -6,7 +6,7 @@ function Layers({ layers }: { layers: readonly FoxLayer[] }) {
     return (
         <>
             {layers.map((layer, i) => (
-                <path key={i} fill={layer.fill} d={layer.d} />
+                <path key={i} fill={layer.fill} d={layer.d} {...(i === 0 ? FOX_EDGE : {})} />
             ))}
         </>
     );
@@ -23,6 +23,15 @@ export function FoxDispatch({ className }: { className?: string }): React.ReactE
     return (
         <svg viewBox="0 0 64 64" aria-hidden className={className}>
             <Layers layers={FOX_DISPATCH} />
+        </svg>
+    );
+}
+
+// The front-facing fox on its own, for large decorative use.
+export function FoxFront({ className }: { className?: string }): React.ReactElement {
+    return (
+        <svg viewBox="0 0 64 64" aria-hidden className={className}>
+            <FoxFrontPaths />
         </svg>
     );
 }

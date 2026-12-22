@@ -186,22 +186,28 @@ export default async function Contacts({ searchParams }: { searchParams: Promise
                 actionLabel="New contact"
             />
 
-            <FilterTabs label="Filter contacts" tabs={tabs} />
-
-            <div className="mb-5 flex flex-wrap items-center gap-2">
-                <SearchBox
-                    label="Search contacts"
-                    placeholder="Search by name, company, phone…"
-                    initial={query}
-                    keep={keep}
-                />
-                <div className="flex items-center gap-2">
-                    <nav aria-label="Filter contacts" className="md:hidden">
-                        <FilterMenu options={tabs} />
-                    </nav>
-                    <MobileSort
-                        labels={[label("Name", "name"), label("Company or property", "detail"), label("Phone", "phone"), label("Email", "email")]}
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+                <FilterTabs label="Filter contacts" tabs={tabs} />
+                <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 md:max-w-sm md:flex-nowrap">
+                    <SearchBox
+                        label="Search contacts"
+                        placeholder="Search by name, company, phone…"
+                        initial={query}
+                        keep={keep}
                     />
+                    <div className="flex items-center gap-2">
+                        <nav aria-label="Filter contacts" className="md:hidden">
+                            <FilterMenu options={tabs} />
+                        </nav>
+                        <MobileSort
+                            labels={[
+                                label("Name", "name"),
+                                label("Company or property", "detail"),
+                                label("Phone", "phone"),
+                                label("Email", "email"),
+                            ]}
+                        />
+                    </div>
                 </div>
             </div>
 

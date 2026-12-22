@@ -6,7 +6,6 @@ import {
     createContext,
     useContext,
     useEffect,
-    useLayoutEffect,
     useState,
     useSyncExternalStore,
     type Dispatch,
@@ -14,15 +13,13 @@ import {
 } from "react";
 import SpaceCard from "@/app/(app)/work-orders/[id]/SpaceCard";
 import ContractorSpaceCard from "@/app/(public)/wo/[token]/ContractorSpaceCard";
-import DetailList, { ContactLine, type Detail } from "@/components/DetailList";
+import DetailList, { ContactLine, DetailStrip, type Detail } from "@/components/DetailList";
 import Logo from "@/components/Logo";
 import ThemeToggle from "@/components/ThemeToggle";
 import { Button } from "@/components/Button";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ExternalIcon, InfoIcon, PlusIcon, RotateIcon } from "@/components/Icons";
 import { inputClass } from "@/lib/defaults";
-import { DARK_PALETTE_ATTR } from "@/lib/palettes";
-import { isDarkPaletteId, PALETTE_STORAGE_KEYS } from "@/lib/theme";
 import { buttonClass, cardClass, cardTitleClass, noticeClass } from "@/lib/ui";
 
 type Item = { id: string; description: string; priority: string; completed: boolean; note: string };
@@ -129,22 +126,6 @@ export default function DemoWorkOrder({ contractor = false }: { contractor?: boo
     const { demo, setDemo } = context;
     const [areaName, setAreaName] = useState("");
     const [confirming, setConfirming] = useState(false);
-    // The contractor view shows the plain theme, like the real contractor pages: themeScript skips the dark theme
-    // choice on a full load, and this drops it when the view is reached from the office demo. Leaving puts the saved
-    // one back (read from storage, so the saved choice itself is never changed; an unknown id is ignored).
-    useLayoutEffect(() => {
-        if (!contractor) return;
-        const root = document.documentElement;
-        root.removeAttribute(DARK_PALETTE_ATTR);
-        return () => {
-            try {
-                const saved = localStorage.getItem(PALETTE_STORAGE_KEYS.dark);
-                if (isDarkPaletteId(saved)) root.setAttribute(DARK_PALETTE_ATTR, saved);
-            } catch {
-                /* Storage is unavailable, so there is no saved theme to restore. */
-            }
-        };
-    }, [contractor]);
     const items = demo.areas.flatMap((area) => area.items);
     const done = items.filter((item) => item.completed).length;
     const tutorialStep = demo.completed
@@ -234,8 +215,11 @@ export default function DemoWorkOrder({ contractor = false }: { contractor?: boo
 
     return (
         <div className="text-foreground">
-            <header className="sticky top-0 z-40 border-b border-line bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-                <nav aria-label="Demo" className="mx-auto flex h-16 max-w-5xl items-center gap-2 px-4">
+            <header className="tone-ink sticky top-0 z-40 border-b border-line bg-background">
+                <nav
+                    aria-label="Demo"
+                    className="mx-auto flex h-16 max-w-[76rem] items-center gap-2 px-4 sm:px-6 lg:px-8"
+                >
                     <Link href="/" aria-label="Work Order Fox home" className="mr-auto shrink-0 rounded">
                         <Logo className="h-9 w-auto" />
                     </Link>
@@ -253,7 +237,7 @@ export default function DemoWorkOrder({ contractor = false }: { contractor?: boo
             </header>
             <main
                 id="main"
-                className={`mx-auto px-4 pt-6 pb-40 sm:pt-8 sm:pb-24 ${contractor ? "max-w-3xl" : "max-w-5xl"}`}
+                className={`mx-auto px-4 pt-6 pb-40 sm:px-6 sm:pt-8 sm:pb-24 lg:px-8 ${contractor ? "max-w-3xl" : "max-w-[76rem]"}`}
             >
                 <div className={`${noticeClass.info} mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between`}>
                     <p className="flex gap-2">
@@ -313,41 +297,49 @@ export default function DemoWorkOrder({ contractor = false }: { contractor?: boo
                     </div>
                 </div>
 
-                <div className="mb-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <span className="text-sm tabular-nums text-muted">#DEMO-1001</span>
-                    <StatusBadge status={status} />
-                    <span className="text-sm text-subtle">Due Oct 29, 2026</span>
-                </div>
-                <h1 className="text-2xl font-semibold tracking-tight sm:text-[1.75rem]">Property maintenance</h1>
-                <div className="mt-3 mb-6 flex items-center gap-3">
-                    {/* A draft with nothing done yet shows its size, not an empty progress bar, like the real page. */}
-                    {!contractor && !demo.completed && done === 0 && items.length > 0 ? (
-                        <span className="text-sm text-muted">
-                            {demo.areas.length} {demo.areas.length === 1 ? "area" : "areas"} · {items.length}{" "}
-                            {items.length === 1 ? "item" : "items"}
-                        </span>
-                    ) : items.length > 0 ? (
-                        <>
-                            <div
-                                role="progressbar"
-                                aria-label="Items done"
-                                aria-valuemin={0}
-                                aria-valuemax={items.length}
-                                aria-valuenow={done}
-                                className="h-1.5 flex-1 overflow-hidden rounded-full bg-line"
-                            >
-                                <div
-                                    className="h-full rounded-full bg-success"
-                                    style={{ width: `${(done / items.length) * 100}%` }}
-                                />
-                            </div>
-                            <span className="shrink-0 text-sm tabular-nums text-muted">
-                                {done} of {items.length} done
-                            </span>
-                        </>
-                    ) : (
-                        <span className="text-sm text-subtle">No items yet</span>
-                    )}
+                <div className={`${cardClass} mb-8 overflow-hidden`}>
+                    <div className="px-4 pt-5 pb-6 sm:px-6 sm:pt-6">
+                        <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                            <span className="text-sm tabular-nums text-muted">#DEMO-1001</span>
+                            <StatusBadge status={status} />
+                            <span className="text-sm text-subtle">Due Oct 29, 2026</span>
+                        </div>
+                        <h1 className="text-[1.625rem] leading-8 font-semibold tracking-tight sm:text-[2rem] sm:leading-10">
+                            Property maintenance
+                        </h1>
+                        <div className="mt-4 flex items-center gap-3">
+                            {/* A draft with nothing done yet shows its size, not an empty progress bar, like the real
+                                page. */}
+                            {!contractor && !demo.completed && done === 0 && items.length > 0 ? (
+                                <span className="text-sm text-muted">
+                                    {demo.areas.length} {demo.areas.length === 1 ? "area" : "areas"} · {items.length}{" "}
+                                    {items.length === 1 ? "item" : "items"}
+                                </span>
+                            ) : items.length > 0 ? (
+                                <>
+                                    <div
+                                        role="progressbar"
+                                        aria-label="Items done"
+                                        aria-valuemin={0}
+                                        aria-valuemax={items.length}
+                                        aria-valuenow={done}
+                                        className="h-1.5 flex-1 overflow-hidden rounded-full bg-line"
+                                    >
+                                        <div
+                                            className="h-full rounded-full bg-success"
+                                            style={{ width: `${(done / items.length) * 100}%` }}
+                                        />
+                                    </div>
+                                    <span className="shrink-0 text-sm tabular-nums text-muted">
+                                        {done} of {items.length} done
+                                    </span>
+                                </>
+                            ) : (
+                                <span className="text-sm text-subtle">No items yet</span>
+                            )}
+                        </div>
+                    </div>
+                    {!contractor && <DetailStrip details={details} />}
                 </div>
 
                 {demo.completed && (
@@ -369,9 +361,9 @@ export default function DemoWorkOrder({ contractor = false }: { contractor?: boo
                     </section>
                 )}
 
-                {/* The office view is laid out like the real work order page: the work on the left, Next step and
-                    the details on the right. On phones: Next step, then the work, then the details. The contractor
-                    view is one column, like theirs. */}
+                {/* The office view is laid out like the real work order page: the work on the left, Next step on the
+                    right. On phones: Next step, then the work, then the details. The contractor view is one column,
+                    like theirs. */}
                 <div
                     className={
                         contractor
@@ -385,7 +377,7 @@ export default function DemoWorkOrder({ contractor = false }: { contractor?: boo
                         <>
                             <section
                                 aria-labelledby="demo-next-title"
-                                className={`${cardClass} p-4 sm:p-5 lg:col-start-2 lg:row-start-1`}
+                                className="tone-focus rounded-xl border border-line bg-background p-4 shadow-lg shadow-black/10 sm:p-5 lg:col-start-2 lg:row-start-1"
                             >
                                 <h2 id="demo-next-title" className={cardTitleClass}>
                                     Next step
@@ -411,11 +403,7 @@ export default function DemoWorkOrder({ contractor = false }: { contractor?: boo
                                     Open contractor view
                                 </Link>
                             </section>
-                            <DetailList
-                                title="Details"
-                                details={details}
-                                className="lg:col-start-2 lg:row-start-2 max-lg:order-last"
-                            />
+                            <DetailList title="Details" details={details} className="max-lg:order-last lg:hidden" />
                         </>
                     )}
 

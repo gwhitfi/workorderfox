@@ -140,7 +140,7 @@ export default function ContractorSpaceCard({
 
     return (
         <li aria-labelledby={headingId} className={`${cardClass} overflow-hidden`}>
-            <div className="flex items-center justify-between gap-3 border-b border-line bg-surface-hover/40 px-4 py-3">
+            <div className="flex items-center justify-between gap-3 border-b border-line bg-strip px-4 py-3">
                 <h3 id={headingId} className="font-semibold text-foreground">
                     {area.name}
                 </h3>
@@ -294,7 +294,7 @@ export default function ContractorSpaceCard({
                                         !summaryOnly &&
                                         (item.contractorNotes ? (
                                             readOnly ? (
-                                                <p className="whitespace-pre-line rounded-md border-l-2 border-accent/50 bg-surface-hover/50 px-3 py-2 text-sm text-secondary">
+                                                <p className="whitespace-pre-line rounded-md border-l-2 border-accent/50 bg-strip px-3 py-2 text-sm text-secondary">
                                                     {item.contractorNotes}
                                                 </p>
                                             ) : (
@@ -302,7 +302,7 @@ export default function ContractorSpaceCard({
                                                     id={`note-button-${item.id}`}
                                                     type="button"
                                                     onClick={() => startNote(item)}
-                                                    className="group flex w-full items-start gap-2 rounded-md border-l-2 border-accent/50 bg-surface-hover/50 px-3 py-2 text-left text-sm text-secondary hover:cursor-pointer hover:bg-surface-hover"
+                                                    className="group flex w-full items-start gap-2 rounded-md border-l-2 border-accent/50 bg-strip px-3 py-2 text-left text-sm text-secondary hover:cursor-pointer hover:bg-surface-hover"
                                                 >
                                                     <span className="min-w-0 flex-1 whitespace-pre-line">
                                                         {item.contractorNotes}

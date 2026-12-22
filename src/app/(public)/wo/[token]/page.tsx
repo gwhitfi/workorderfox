@@ -167,140 +167,152 @@ export default async function PublicWorkOrder({
     ];
 
     return (
-        <main id="main" className="mx-auto max-w-2xl px-4 pt-5 pb-12 text-foreground sm:pt-8">
-            {/* Standard light/dark only: the theme script never applies Settings palettes on /wo/ pages. */}
-            <div className="mb-4 flex items-center justify-between gap-3">
-                <p className="min-w-0 truncate text-sm font-medium text-muted">{workOrder.organization.name}</p>
-                <div className="-mr-2 shrink-0 print:hidden">
-                    <ThemeToggle />
-                </div>
-            </div>
-
-            {otherCount > 0 && (
-                <Link
-                    href={`/wo/${token}/list`}
-                    className={`${cardClass} mb-4 flex items-center justify-between gap-3 px-4 py-3 text-sm font-medium text-foreground hover:border-line-hover print:hidden`}
-                >
-                    {otherCount === 1 ? "You have 1 other work order" : `You have ${otherCount} other work orders`}
-                    <ChevronRightIcon size={16} className="text-subtle" />
-                </Link>
-            )}
-            {gated && !closed && workOrder.contractorEmail && (
-                <VerifyBox token={token} emailHint={maskEmail(workOrder.contractorEmail)} />
-            )}
-
-            <div className="mb-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span className="text-sm tabular-nums text-subtle">#{workOrder.jobNumber}</span>
-                <StatusBadge status={workOrder.status} />
-                {workOrder.dueDate && (
-                    <span className="text-sm text-subtle">Due {formatDueDate(workOrder.dueDate, { weekday: true })}</span>
-                )}
-            </div>
-            <h1 className="text-2xl font-semibold tracking-tight [overflow-wrap:anywhere]">
-                {workOrder.title ?? "Work order"}
-            </h1>
-
-            {itemCount > 0 && (
-                <div className="mt-3 flex items-center gap-3">
-                    <div
-                        role="progressbar"
-                        aria-label="Items done"
-                        aria-valuemin={0}
-                        aria-valuemax={itemCount}
-                        aria-valuenow={completedCount}
-                        aria-valuetext={`${completedCount} of ${itemCount} items done`}
-                        className="h-2 flex-1 overflow-hidden rounded-full bg-line"
-                    >
-                        <div
-                            className="h-full rounded-full bg-success"
-                            style={{ width: `${(completedCount / itemCount) * 100}%` }}
-                        />
+        <main id="main" className="pb-12 text-foreground">
+            {/* The job and how far along it is, in black across the top. */}
+            <div className="tone-ink bg-background print:bg-transparent">
+                <div className="mx-auto max-w-3xl px-4 pt-4 pb-6 sm:px-6 sm:pt-6 sm:pb-8">
+                    <div className="mb-4 flex items-center justify-between gap-3">
+                        <p className="min-w-0 truncate text-sm font-medium text-muted">{workOrder.organization.name}</p>
+                        <div className="-mr-2 shrink-0 print:hidden">
+                            <ThemeToggle />
+                        </div>
                     </div>
-                    <span className="shrink-0 text-sm tabular-nums text-muted">
-                        {completedCount} of {itemCount} done
-                    </span>
+
+                    <div className="mb-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <span className="text-sm tabular-nums text-subtle">#{workOrder.jobNumber}</span>
+                        <StatusBadge status={workOrder.status} />
+                        {workOrder.dueDate && (
+                            <span className="text-sm text-subtle">
+                                Due {formatDueDate(workOrder.dueDate, { weekday: true })}
+                            </span>
+                        )}
+                    </div>
+                    <h1 className="mt-2 text-[1.75rem] leading-tight font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-4xl">
+                        {workOrder.title ?? "Work order"}
+                    </h1>
+
+                    {itemCount > 0 && (
+                        <div className="mt-5 flex items-center gap-3">
+                            <div
+                                role="progressbar"
+                                aria-label="Items done"
+                                aria-valuemin={0}
+                                aria-valuemax={itemCount}
+                                aria-valuenow={completedCount}
+                                aria-valuetext={`${completedCount} of ${itemCount} items done`}
+                                className="h-2 flex-1 overflow-hidden rounded-full bg-line"
+                            >
+                                <div
+                                    className="h-full rounded-full bg-success"
+                                    style={{ width: `${(completedCount / itemCount) * 100}%` }}
+                                />
+                            </div>
+                            <span className="shrink-0 text-sm tabular-nums text-muted">
+                                {completedCount} of {itemCount} done
+                            </span>
+                        </div>
+                    )}
                 </div>
-            )}
+            </div>
 
-            {workOrder.status === "COMPLETED" && (
-                <p role="status" className={`${noticeClass.success} mt-4`}>
-                    Marked complete{workOrder.completedAt && ` on ${formatTimestamp(workOrder.completedAt)}`}. Contact
-                    the office if anything needs to change.
-                </p>
-            )}
-            {workOrder.status === "CLOSED" && (
-                <p role="status" className={`${noticeClass.info} mt-4`}>
-                    This work order has been closed out. No further work is needed.
-                </p>
-            )}
+            <div className="mx-auto max-w-3xl px-4 pt-6 sm:px-6 sm:pt-8">
+                {otherCount > 0 && (
+                    <Link
+                        href={`/wo/${token}/list`}
+                        className={`${cardClass} mb-4 flex items-center justify-between gap-3 px-4 py-3 text-sm font-medium text-foreground hover:border-line-hover print:hidden`}
+                    >
+                        {otherCount === 1 ? "You have 1 other work order" : `You have ${otherCount} other work orders`}
+                        <ChevronRightIcon size={16} className="text-subtle" />
+                    </Link>
+                )}
+                {gated && !closed && workOrder.contractorEmail && (
+                    <VerifyBox token={token} emailHint={maskEmail(workOrder.contractorEmail)} />
+                )}
 
-            <DetailList details={details} className="mt-5" />
-
-            {workOrder.notes &&
-                (hideSensitive ? (
-                    !closed && <p className="mt-4 text-sm text-subtle">Notes from the office show after you verify.</p>
-                ) : (
-                    <section aria-label="Notes from the office" className={`${cardClass} mt-4 p-4`}>
-                        <p className={cardTitleClass}>Notes from the office</p>
-                        <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-secondary">
-                            {workOrder.notes}
-                        </p>
-                    </section>
-                ))}
-
-            <section aria-labelledby="items-title" className="mt-8">
-                <h2 id="items-title" className="text-lg font-semibold text-foreground">
-                    The work
-                </h2>
-                {!readOnly && (
-                    <p className="mt-1 flex items-center gap-1.5 text-sm text-muted">
-                        {gated && <LockIcon size={14} className="shrink-0" />}
-                        {gated
-                            ? "Locked until you confirm it's you above."
-                            : "Tap an item when it's done. Add a note if anything needs explaining."}
+                {workOrder.status === "COMPLETED" && (
+                    <p role="status" className={`${noticeClass.success} mt-4`}>
+                        Marked complete{workOrder.completedAt && ` on ${formatTimestamp(workOrder.completedAt)}`}.
+                        Contact the office if anything needs to change.
+                    </p>
+                )}
+                {workOrder.status === "CLOSED" && (
+                    <p role="status" className={`${noticeClass.info} mt-4`}>
+                        This work order has been closed out. No further work is needed.
                     </p>
                 )}
 
-                {areas.length === 0 ? (
-                    <p className="mt-4 text-sm text-subtle">No work items listed.</p>
-                ) : (
-                    <ul className="mt-4 flex flex-col gap-3">
-                        {areas.map((area) => (
-                            <ContractorSpaceCard
-                                key={area.id}
-                                token={token}
-                                area={area}
-                                readOnly={readOnly || hideSensitive}
-                                summaryOnly={hideSensitive}
-                            />
-                        ))}
-                    </ul>
-                )}
-            </section>
+                <DetailList details={details} className="mt-5" />
 
-            {hideSensitive ? null : readOnly ? (
-                workOrder.completionNotes && (
-                    <section aria-label="Completion notes" className={`${cardClass} mt-8 p-4 text-sm`}>
-                        <p className={cardTitleClass}>Your completion notes</p>
-                        <p className="mt-1.5 whitespace-pre-line leading-relaxed text-secondary">
-                            {workOrder.completionNotes}
+                {workOrder.notes &&
+                    (hideSensitive ? (
+                        !closed && (
+                            <p className="mt-4 text-sm text-subtle">Notes from the office show after you verify.</p>
+                        )
+                    ) : (
+                        <section aria-label="Notes from the office" className={`${cardClass} mt-4 p-4`}>
+                            <p className={cardTitleClass}>Notes from the office</p>
+                            <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-secondary">
+                                {workOrder.notes}
+                            </p>
+                        </section>
+                    ))}
+
+                <section aria-labelledby="items-title" className="mt-8">
+                    <h2 id="items-title" className="text-lg font-semibold text-foreground">
+                        The work
+                    </h2>
+                    {!readOnly && (
+                        <p className="mt-1 flex items-center gap-1.5 text-sm text-muted">
+                            {gated && <LockIcon size={14} className="shrink-0" />}
+                            {gated
+                                ? "Locked until you confirm it's you above."
+                                : "Tap an item when it's done. Add a note if anything needs explaining."}
                         </p>
-                    </section>
-                )
-            ) : (
-                <CompleteWorkOrder token={token} remainingCount={itemCount - completedCount} />
-            )}
+                    )}
 
-            <footer className="mt-12 border-t border-line pt-6 text-center text-xs text-subtle print:hidden">
-                <p>{workOrder.organization.name} can see when this page is opened and what&apos;s been checked off.</p>
-                <p className="mt-2">
-                    Sent with Work Order Fox ·{" "}
-                    <Link href="/privacy" className="underline hover:text-foreground">
-                        Privacy Policy
-                    </Link>
-                </p>
-            </footer>
-            <RecordOpen token={token} />
+                    {areas.length === 0 ? (
+                        <p className="mt-4 text-sm text-subtle">No work items listed.</p>
+                    ) : (
+                        <ul className="mt-4 flex flex-col gap-3">
+                            {areas.map((area) => (
+                                <ContractorSpaceCard
+                                    key={area.id}
+                                    token={token}
+                                    area={area}
+                                    readOnly={readOnly || hideSensitive}
+                                    summaryOnly={hideSensitive}
+                                />
+                            ))}
+                        </ul>
+                    )}
+                </section>
+
+                {hideSensitive ? null : readOnly ? (
+                    workOrder.completionNotes && (
+                        <section aria-label="Completion notes" className={`${cardClass} mt-8 p-4 text-sm`}>
+                            <p className={cardTitleClass}>Your completion notes</p>
+                            <p className="mt-1.5 whitespace-pre-line leading-relaxed text-secondary">
+                                {workOrder.completionNotes}
+                            </p>
+                        </section>
+                    )
+                ) : (
+                    <CompleteWorkOrder token={token} remainingCount={itemCount - completedCount} />
+                )}
+
+                <footer className="mt-12 border-t border-line pt-6 text-center text-xs text-subtle print:hidden">
+                    <p>
+                        {workOrder.organization.name} can see when this page is opened and what&apos;s been checked off.
+                    </p>
+                    <p className="mt-2">
+                        Sent with Work Order Fox ·{" "}
+                        <Link href="/privacy" className="underline hover:text-foreground">
+                            Privacy Policy
+                        </Link>
+                    </p>
+                </footer>
+                <RecordOpen token={token} />
+            </div>
         </main>
     );
 }

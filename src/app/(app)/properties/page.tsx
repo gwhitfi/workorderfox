@@ -176,21 +176,22 @@ export default async function Properties({ searchParams }: { searchParams: Promi
                 actionLabel="New property"
             />
 
-            <FilterTabs label="Filter properties" tabs={tabs} />
-
-            <div className="mb-5 flex flex-wrap items-center gap-2">
-                <SearchBox
-                    label="Search properties"
-                    placeholder="Search by name, address, city…"
-                    initial={query}
-                    keep={keep}
-                />
-                <div className="flex items-center gap-2">
-                    <nav aria-label="Filter properties" className="md:hidden">
-                        <FilterMenu options={tabs} />
-                    </nav>
-                    <MobileSort labels={labels} />
-                    <PropertyListSettings groupByType={groupByType} />
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+                <FilterTabs label="Filter properties" tabs={tabs} />
+                <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 md:max-w-sm md:flex-nowrap">
+                    <SearchBox
+                        label="Search properties"
+                        placeholder="Search by name, address, city…"
+                        initial={query}
+                        keep={keep}
+                    />
+                    <div className="flex items-center gap-2">
+                        <nav aria-label="Filter properties" className="md:hidden">
+                            <FilterMenu options={tabs} />
+                        </nav>
+                        <MobileSort labels={labels} />
+                        <PropertyListSettings groupByType={groupByType} />
+                    </div>
                 </div>
             </div>
 
