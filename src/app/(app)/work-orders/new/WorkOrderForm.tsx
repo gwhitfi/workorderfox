@@ -311,7 +311,7 @@ export default function WorkOrderForm({
                         {lockProperty ? (
                             <div>
                                 <p className="mb-1 text-sm font-medium text-secondary">Property</p>
-                                <p className="rounded-md border border-line bg-surface-hover/40 px-3 py-2 text-sm text-foreground">
+                                <p className="rounded-md border border-line bg-strip px-3 py-2 text-sm text-foreground">
                                     {property?.displayName}
                                 </p>
                                 <p className="mt-1 text-[0.8125rem] text-muted">

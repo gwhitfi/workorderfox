@@ -72,7 +72,7 @@ export default function SearchBox({
                 if (timer.current) clearTimeout(timer.current);
                 startTransition(() => router.replace(hrefFor(value), { scroll: false }));
             }}
-            className="relative w-full sm:max-w-xs"
+            className="relative w-full min-w-0 sm:max-w-xs md:max-w-none"
         >
             {Object.entries(keep).map(([name, keepValue]) => (
                 <input key={name} type="hidden" name={name} value={keepValue} />

@@ -15,202 +15,231 @@
     }
 }
 
-/* Theme colors: each is set once per theme here and used through the named classes in @theme below
-   (bg-surface, text-muted, border-line, ...). Dark is the default and this first block is Hearth, the default dark
-   theme; light applies with data-theme="light" on <html>, which the script in layout.tsx sets from the saved choice
-   (src/lib/theme.ts), and is Daybreak, the one light theme. The other dark themes (Flint,
-   Woodsmoke, Cinder) are the palette blocks below; _docs/THEME.md records them all. A token added here goes in all
-   five blocks: the palette blocks also match the plain dark selector, so without their own value they would inherit
-   Hearth's. */
-:root,
-[data-theme="dark"] {
+/* Theme colors: grey and black, with one light and one dark theme. Tokens are used through the named classes in
+   @theme below (bg-surface, text-muted, border-line, ...). Dark is the default; light applies with data-theme="light"
+   on <html>, which the script in layout.tsx sets from the saved choice (src/lib/theme.ts).
+
+   The `set-*` utilities are only for this file: each is one set of token values, applied by the themes and tones
+   below, so a token added here goes in every set of its kind. */
+
+/* The colors that don't change with the shade of grey behind them.
+   --accent fills primary buttons, selected states and progress marks; --on-accent is the text on it. --accent-ink is
+   the accent for words, icons, links and focus rings.
+   --danger-strong is the solid red of destructive buttons and the Emergency pill (white text on it).
+   Statuses are dots, badge tints and borders; badge labels stay --secondary. High priority is pink, so it isn't
+   confused with the amber "In progress" status.
+   --brand-fox is "Fox" in the wordmark. --fox-edge outlines the drawn fox, whose white cheeks need it on light. */
+@utility set-marks-dark {
     color-scheme: dark;
-
-    /* Page and text, brightest to dimmest */
-    --background: #171513;
-    --foreground: #f2ede5;
-    /* Text on cards (--surface) stays at least 4.5:1 down to --subtle; --faint is for decoration only. */
-    --secondary: #dcd6cc;
-    --muted: #b4ada3;
-    --subtle: #a09a91;
-    --faint: #726d66;
-
-    /* Cards, inputs and borders. --line-strong outlines controls (inputs, checkboxes) at about 3:1. */
-    --surface: #24221f;
-    --surface-hover: #322f2c;
-    --line: #44403c;
-    --line-strong: #75716c;
-    --line-hover: #8d8984;
-
-    /* --accent fills primary buttons, selected states and progress marks; --on-accent is the text on it.
-       --accent-ink is the accent for words, icons, links and focus rings: at least 4.5:1 on the page, cards and
-       hover surfaces. Daybreak darkens it and Flint lightens it; where --accent already passes it is the same
-       color. */
-    --accent: #f6933a;
-    --accent-hover: #ffa858;
-    --accent-ink: var(--accent);
-    --accent-ink-hover: var(--accent-hover);
-    --on-accent: #2a1608;
-
-    /* Messages. Tinted boxes use opacity, e.g. bg-danger/10 border-danger/40. --danger-strong is the solid red of
-       destructive buttons and the Emergency pill (white text on it), --danger-strong-hover its hover. */
-    --danger: #f2776b;
+    --danger: #ff8f86;
     --danger-strong: #b4182f;
     --danger-strong-hover: #c81e3a;
-    --warning: #f0c75a;
-    --success: #6fcf8a;
-
-    /* Work order statuses: dots, badge tints and borders. Badge labels stay --secondary, so these are marks rather
-       than text colors. */
-    --status-draft: #b9b2a8;
-    --status-sent: #74a9f3;
-    --status-in-progress: #f0c75a;
-    --status-completed: #6fcf8a;
-    --status-closed: #dac3f9;
-    /* Cancelled is neutral: red is kept for overdue, emergency and deleting */
-    --status-cancelled: #a09a91;
-
-    /* High priority is pink in every theme and palette, so it isn't confused with the orange buttons or the amber
-       "In progress" status */
-    --priority-high: #f472b6;
-
-    /* "Fox" in the wordmark (src/components/Logo.tsx). The brand's own orange, so palettes don't change it. */
-    --brand-fox: #f6933a;
+    --warning: #f0ca60;
+    --success: #79d698;
+    --status-sent: #8fb0ff;
+    --status-in-progress: #f0ca60;
+    --status-completed: #79d698;
+    --status-closed: #dcc6fc;
+    --priority-high: #fb8cc6;
+    --brand-fox: #ff7a26;
+    --fox-edge: transparent;
+    --accent: #ffffff;
+    --accent-hover: #d2d2d2;
+    --accent-ink: #ffffff;
+    --accent-ink-hover: #c8c8c8;
+    --on-accent: #0a0a0a;
 }
 
-[data-theme="light"] {
+@utility set-marks-light {
     color-scheme: light;
-
-    --background: #f1eee9;
-    --foreground: #211d1a;
-    --secondary: #3a3631;
-    --muted: #55504a;
-    --subtle: #67625b;
-    --faint: #a29e98;
-
-    --surface: #fdfcfa;
-    --surface-hover: #e7e4de;
-    --line: #dcd8d2;
-    --line-strong: #8a8580;
-    --line-hover: #726e68;
-
-    --accent: #e8721f;
-    --accent-hover: #dd6914;
-    --accent-ink: #ad4510;
-    --accent-ink-hover: #923702;
-    --on-accent: #2a1608;
-
     --danger: #8f1226;
     --danger-strong: #b4182f;
     --danger-strong-hover: #93132a;
-    --warning: #7f6100;
-    --success: #186e48;
-
-    --status-draft: #4f4a45;
-    --status-sent: #2160cc;
-    --status-in-progress: #7f6100;
-    --status-completed: #186e48;
-    --status-closed: #5a2890;
-    --status-cancelled: #67625b;
-
-    --priority-high: #b01261;
-
-    --brand-fox: #d4621a;
+    --warning: #775b00;
+    --success: #14633a;
+    --status-sent: #1b58c8;
+    --status-in-progress: #775b00;
+    --status-completed: #14633a;
+    --status-closed: #5a2390;
+    --priority-high: #a80f5b;
+    --brand-fox: #b84300;
+    --fox-edge: #0d0d0d;
+    --accent: #111111;
+    --accent-hover: #3a3a3a;
+    --accent-ink: #111111;
+    --accent-ink-hover: #4a4a4a;
+    --on-accent: #ffffff;
 }
 
-/* The other dark themes, picked in Settings (src/lib/palettes.ts): Flint, Woodsmoke and Cinder. Each overrides Hearth
-   above when data-palette-dark is set on <html>. Contractor pages, and the demo's contractor view, never set it. */
-[data-theme="dark"][data-palette-dark="flint"] {
-    --background: #191b1c;
-    --foreground: #f2eee8;
-    --secondary: #d6d2cc;
-    --muted: #b7b2aa;
-    --subtle: #a39e96;
-    --faint: #777973;
-    --surface: #242728;
-    --surface-hover: #303435;
-    --line: #444748;
-    --line-strong: #767976;
-    --line-hover: #90938f;
-    --accent: #f6933a;
-    --accent-hover: #ffa858;
-    --accent-ink: #ffa452;
-    --accent-ink-hover: var(--accent-hover);
-    --on-accent: #2a1608;
-    --danger: #ff8a80;
-    --danger-strong: #b4182f;
-    --danger-strong-hover: #c81e3a;
-    --warning: #f0c75a;
-    --success: #82d3b1;
-    --status-draft: #b5b1a9;
-    --status-sent: #74a9f3;
-    --status-in-progress: #f0c75a;
-    --status-completed: #82d3b1;
-    --status-closed: #e1cdfb;
-    --status-cancelled: #a39e96;
-    --priority-high: #fa80bf;
+/* The greys. Text runs from --foreground to --subtle, brightest to dimmest, all at least 4.5:1 on the page and on
+   cards; --faint is for decoration only. --surface is cards and inputs, --strip a card's heading or footer row.
+   --line-strong outlines controls (inputs, checkboxes) at 3:1 or more. Draft and Cancelled are neutral: red is kept
+   for overdue, emergency and deleting. */
+@utility set-page-dark {
+    @apply set-marks-dark;
+    --background: #0b0b0b;
+    --foreground: #f7f7f7;
+    --secondary: #dadada;
+    --muted: #b2b2b2;
+    --subtle: #9e9e9e;
+    --faint: #6b6b6b;
+    --surface: #191919;
+    --surface-hover: #292929;
+    --strip: #222222;
+    --line: #323232;
+    --line-strong: #7a7a7a;
+    --line-hover: #9a9a9a;
+    --status-draft: #bababa;
+    --status-cancelled: #9e9e9e;
 }
 
-[data-theme="dark"][data-palette-dark="woodsmoke"] {
-    --background: #191918;
-    --foreground: #f1eee7;
-    --secondary: #d8d5cc;
-    --muted: #b4b2a8;
-    --subtle: #a3a197;
-    --faint: #77776d;
-    --surface: #242422;
-    --surface-hover: #31312e;
-    --line: #45453f;
-    --line-strong: #79796f;
-    --line-hover: #929287;
-    --accent: #f6933a;
-    --accent-hover: #ffa858;
-    --accent-ink: var(--accent);
-    --accent-ink-hover: var(--accent-hover);
-    --on-accent: #2a1608;
-    --danger: #f77f73;
-    --danger-strong: #b4182f;
-    --danger-strong-hover: #c81e3a;
-    --warning: #f0c75a;
-    --success: #6fcf8a;
-    --status-draft: #b4b2a8;
-    --status-sent: #74a9f3;
-    --status-in-progress: #f0c75a;
-    --status-completed: #6fcf8a;
-    --status-closed: #dac3f9;
-    --status-cancelled: #a3a197;
-    --priority-high: #f779bb;
+@utility set-page-light {
+    @apply set-marks-light;
+    --background: #ebebeb;
+    --foreground: #0d0d0d;
+    --secondary: #2b2b2b;
+    --muted: #494949;
+    --subtle: #575757;
+    --faint: #9a9a9a;
+    --surface: #ffffff;
+    --surface-hover: #e3e3e3;
+    --strip: #efefef;
+    --line: #d0d0d0;
+    --line-strong: #7a7a7a;
+    --line-hover: #5c5c5c;
+    --status-draft: #4a4a4a;
+    --status-cancelled: #575757;
 }
 
-[data-theme="dark"][data-palette-dark="cinder"] {
-    --background: #13110f;
-    --foreground: #efe8e0;
-    --secondary: #d7d2ca;
-    --muted: #ada8a2;
-    --subtle: #99958f;
-    --faint: #6c6864;
-    --surface: #201d1a;
-    --surface-hover: #2e2b27;
-    --line: #3c3935;
-    --line-strong: #6e6b67;
-    --line-hover: #878480;
-    --accent: #f6933a;
-    --accent-hover: #ffa858;
-    --accent-ink: var(--accent);
-    --accent-ink-hover: var(--accent-hover);
-    --on-accent: #2a1608;
-    --danger: #f2776b;
-    --danger-strong: #b4182f;
-    --danger-strong-hover: #c81e3a;
-    --warning: #f0c75a;
-    --success: #6fcf8a;
-    --status-draft: #b6b0a8;
-    --status-sent: #74a9f3;
-    --status-in-progress: #f0c75a;
-    --status-completed: #6fcf8a;
-    --status-closed: #dac3f9;
-    --status-cancelled: #99958f;
-    --priority-high: #f472b6;
+/* Black on a light page, shared by tone-ink and tone-focus. */
+@utility set-black-on-light {
+    @apply set-marks-dark;
+    --background: #0f0f0f;
+    --foreground: #ffffff;
+    --secondary: #dedede;
+    --muted: #b8b8b8;
+    --subtle: #a3a3a3;
+    --faint: #6d6d6d;
+    --surface: #1c1c1c;
+    --surface-hover: #2c2c2c;
+    --strip: #262626;
+    --line: #383838;
+    --line-strong: #808080;
+    --line-hover: #a0a0a0;
+    --status-draft: #bdbdbd;
+    --status-cancelled: #a3a3a3;
+}
+
+:root,
+[data-theme="dark"] {
+    @apply set-page-dark;
+}
+
+[data-theme="light"] {
+    @apply set-page-light;
+}
+
+/* Tones: the same tokens in another shade, for one section. Everything inside (buttons, badges, borders, text)
+   follows, so a section can be black on a light page without styling each part. Pair with bg-background. */
+
+/* The page's own colors, for a popover or window inside another tone. */
+@utility tone-page {
+    color: var(--foreground);
+    [data-theme="light"] & {
+        @apply set-page-light;
+    }
+    [data-theme="dark"] & {
+        @apply set-page-dark;
+    }
+}
+
+/* Black: the sidebar, the hero, the footer. */
+@utility tone-ink {
+    color: var(--foreground);
+    [data-theme="light"] & {
+        @apply set-black-on-light;
+    }
+    [data-theme="dark"] & {
+        @apply set-marks-dark;
+        --background: #000000;
+        --foreground: #ffffff;
+        --secondary: #dedede;
+        --muted: #b2b2b2;
+        --subtle: #9c9c9c;
+        --faint: #666666;
+        --surface: #141414;
+        --surface-hover: #262626;
+        --strip: #1e1e1e;
+        --line: #2b2b2b;
+        --line-strong: #787878;
+        --line-hover: #9a9a9a;
+        --status-draft: #bababa;
+        --status-cancelled: #9c9c9c;
+    }
+}
+
+/* A deeper grey than the page. */
+@utility tone-mist {
+    color: var(--foreground);
+    [data-theme="light"] & {
+        @apply set-marks-light;
+        --background: #d6d6d6;
+        --foreground: #0a0a0a;
+        --secondary: #262626;
+        --muted: #3b3b3b;
+        --subtle: #474747;
+        --faint: #8a8a8a;
+        --surface: #ffffff;
+        --surface-hover: #c9c9c9;
+        --strip: #e3e3e3;
+        --line: #b5b5b5;
+        --line-strong: #666666;
+        --line-hover: #4a4a4a;
+        --status-draft: #444444;
+        --status-cancelled: #474747;
+    }
+    [data-theme="dark"] & {
+        @apply set-marks-dark;
+        --background: #1d1d1d;
+        --foreground: #ffffff;
+        --secondary: #dedede;
+        --muted: #bababa;
+        --subtle: #a8a8a8;
+        --faint: #757575;
+        --surface: #282828;
+        --surface-hover: #353535;
+        --strip: #303030;
+        --line: #404040;
+        --line-strong: #858585;
+        --line-hover: #a5a5a5;
+        --status-draft: #c2c2c2;
+        --status-cancelled: #a8a8a8;
+    }
+}
+
+/* The strongest card on a page (Next step): black on light, raised grey on dark. */
+@utility tone-focus {
+    color: var(--foreground);
+    [data-theme="light"] & {
+        @apply set-black-on-light;
+    }
+    [data-theme="dark"] & {
+        @apply set-marks-dark;
+        --background: #1f1f1f;
+        --foreground: #ffffff;
+        --secondary: #e2e2e2;
+        --muted: #c0c0c0;
+        --subtle: #afafaf;
+        --faint: #7a7a7a;
+        --surface: #2a2a2a;
+        --surface-hover: #3a3a3a;
+        --strip: #333333;
+        --line: #454545;
+        --line-strong: #8c8c8c;
+        --line-hover: #b0b0b0;
+        --status-draft: #c8c8c8;
+        --status-cancelled: #afafaf;
+    }
 }
 
 @theme inline {
@@ -222,6 +251,7 @@
     --color-faint: var(--faint);
     --color-surface: var(--surface);
     --color-surface-hover: var(--surface-hover);
+    --color-strip: var(--strip);
     --color-line: var(--line);
     --color-line-strong: var(--line-strong);
     --color-line-hover: var(--line-hover);
@@ -250,7 +280,7 @@
 
 /* The theme colors under names only Clerk's widgets use (see clerkAppearance in layout.tsx). Clerk defines its own
    --accent and similar inside the widget, which would hide ours; these resolve on <html>, so the widget gets the real
-   colors for the current theme and palette. */
+   colors for the current theme. */
 :root {
     --ck-accent: var(--accent);
     --ck-accent-hover: var(--accent-hover);
@@ -273,17 +303,17 @@ html {
     scroll-padding-top: 5rem;
 }
 
-/* On phones the signed-in header has a second row (the page tabs). */
-@media (width < 48rem) {
-    html {
-        scroll-padding-top: 7.5rem;
-    }
-}
-
 body {
     background: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+/* Room for the signed-in sidebar (src/components/Nav.tsx, 15rem wide) on the screens that show it. */
+@media screen and (width >= 64rem) {
+    body:has([data-app-sidebar]) {
+        padding-left: 15rem;
+    }
 }
 
 /* Selected text: a light accent wash, mixed with the page color so it stays opaque and text on it stays readable. */
@@ -292,8 +322,15 @@ body {
     color: var(--foreground);
 }
 
-/* Printing uses a white page with black text whatever the theme. After the body rule, so it wins by order. */
+/* Printing uses a white page with black text whatever the theme or tone. After the body rule, so it wins by order. */
 @media print {
+    [data-theme],
+    .tone-page,
+    .tone-ink,
+    .tone-mist,
+    .tone-focus {
+        @apply set-page-light;
+    }
     html {
         color-scheme: light;
     }

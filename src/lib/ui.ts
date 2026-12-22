@@ -4,6 +4,7 @@
 export type ButtonVariant =
     | "primary"
     | "secondary"
+    | "soft"
     | "ghost"
     | "accent-ghost"
     | "danger"
@@ -24,6 +25,8 @@ const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
     secondary:
         "border border-line-strong bg-surface text-foreground hover:border-line-hover hover:bg-surface-hover " +
         "disabled:border-line disabled:bg-surface-hover disabled:text-subtle disabled:opacity-100",
+    // The secondary button without an outline, for the landing page: a tint of the text color, so it works on any tone.
+    soft: "bg-foreground/12 text-foreground hover:bg-foreground/20",
     ghost: "text-muted hover:bg-surface-hover hover:text-foreground",
     "accent-ghost": "text-accent-ink hover:bg-surface-hover hover:text-accent-ink-hover",
     danger: "bg-danger-strong text-white hover:bg-danger-strong-hover",
@@ -98,9 +101,11 @@ export function headingId(text: string): string {
         .replace(/^-|-$/g, "");
 }
 
-// Page containers. Every signed-in page shares one width so the content lines up with the header.
-export const pageClass = "mx-auto w-full max-w-5xl px-4 pt-6 pb-16 sm:pt-8";
-// Forms and long text read best narrower; they stay left-aligned inside the page.
-export const readingClass = "max-w-2xl";
-// Focused one-task pages (create and edit forms): a single centered column, like GitHub's "New repository".
-export const taskPageClass = "mx-auto w-full max-w-2xl px-4 pt-6 pb-16 sm:pt-8";
+// Page containers. Every signed-in page shares one width so the content lines up with the header. The extra space at
+// the bottom on phones keeps the last content clear of the tab bar.
+export const pageClass = "mx-auto w-full max-w-[80rem] px-4 pt-6 pb-28 sm:px-6 sm:pt-8 lg:px-8 lg:pb-16";
+// The form inside a task page. It fills the page's column, which is already narrow enough to read.
+export const readingClass = "w-full";
+// Focused one-task pages (create and edit forms): a single centered column, with each group of fields beside its
+// title when there's room (Field.tsx).
+export const taskPageClass = "mx-auto w-full max-w-4xl px-4 pt-6 pb-28 sm:px-6 sm:pt-8 lg:pb-16";

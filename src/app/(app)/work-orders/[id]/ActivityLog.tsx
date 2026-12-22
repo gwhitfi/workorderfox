@@ -1,5 +1,5 @@
 import { describeEvent, formatEventTime, type ActivityEvent } from "@/lib/activity";
-import { cardClass, sectionTitleClass } from "@/lib/ui";
+import { sectionTitleClass } from "@/lib/ui";
 
 // Shown before "Show older events".
 const RECENT_COUNT = 5;
@@ -49,16 +49,20 @@ export default function ActivityLog({ events, limit }: { events: ActivityEvent[]
     );
 }
 
+// A timeline: a line down the side with a dot at each event.
 function EventList({ events }: { events: ActivityEvent[] }) {
     return (
-        <ol className={`${cardClass} divide-y divide-line text-sm`}>
+        <ol className="relative ml-1.5 border-l border-line-strong/50 text-sm">
             {events.map((event) => {
                 const line = describeEvent(event);
                 return (
-                    <li key={event.id} className="flex flex-col gap-0.5 px-4 py-3 sm:flex-row sm:gap-4 sm:px-5">
+                    <li
+                        key={event.id}
+                        className="relative flex flex-col-reverse gap-0.5 pb-5 pl-6 before:absolute before:top-1.5 before:-left-[5px] before:h-2.5 before:w-2.5 before:rounded-full before:border-2 before:border-background before:bg-line-hover first:before:bg-foreground last:pb-0"
+                    >
                         <time
                             dateTime={event.createdAt.toISOString()}
-                            className="shrink-0 text-[0.8125rem] text-muted sm:w-40 sm:pt-px"
+                            className="text-[0.8125rem] text-muted"
                         >
                             {formatEventTime(event.createdAt)}
                         </time>

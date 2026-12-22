@@ -5,18 +5,18 @@ export type FilterTab = { label: string; href: string; active: boolean; count?: 
 // A list's filters as a row of tabs, for wide screens. Phones use the compact FilterMenu instead.
 export default function FilterTabs({ tabs, label }: { tabs: FilterTab[]; label: string }): React.ReactElement {
     return (
-        <nav aria-label={label} className="mb-4 hidden border-b border-line md:block">
-            <ul className="-mb-px flex gap-1 overflow-x-auto">
+        <nav aria-label={label} className="hidden min-w-0 md:block">
+            <ul className="flex flex-wrap gap-0.5 rounded-lg border border-line bg-surface p-1">
                 {tabs.map((tab) => (
                     <li key={tab.label} className="shrink-0">
                         <Link
                             href={tab.href}
                             scroll={false}
                             aria-current={tab.active ? "page" : undefined}
-                            className={`inline-flex items-center gap-1.5 border-b-2 px-3 py-2.5 text-sm transition-colors ${
+                            className={`inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-sm transition-colors ${
                                 tab.active
-                                    ? "border-accent font-medium text-foreground"
-                                    : "border-transparent text-muted hover:border-line-strong hover:text-foreground"
+                                    ? "bg-accent font-medium text-on-accent"
+                                    : "text-muted hover:bg-surface-hover hover:text-foreground"
                             }`}
                         >
                             {tab.label}

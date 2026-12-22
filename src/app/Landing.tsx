@@ -3,8 +3,10 @@ import PublicHeader from "@/components/PublicHeader";
 import PublicFooter from "@/components/PublicFooter";
 import HowItWorks from "@/components/HowItWorks";
 import HeroPreview from "@/components/HeroPreview";
+import McpSection from "@/components/McpSection";
 import ProductShowcase from "@/components/ProductShowcase";
 import { CheckIcon, PhoneIcon } from "@/components/Icons";
+import { FoxFront } from "@/components/FoxMarks";
 import { buttonClass } from "@/lib/ui";
 
 // "Who it's for": the three kinds of people the product is built around, each with what it does for them.
@@ -27,88 +29,128 @@ const HIGHLIGHTS = ["No app download required", "Real-time progress tracking", "
 
 export default function Landing() {
     return (
-        <div className="text-foreground">
-            <PublicHeader />
+        <div className="overflow-x-clip text-foreground">
+            <PublicHeader line={false} />
 
             <main id="main">
-                <section className="mx-auto grid max-w-5xl grid-cols-1 items-center gap-10 px-4 pt-8 pb-12 sm:px-6 sm:py-14 md:grid-cols-[minmax(0,1fr)_42%] md:gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-16 lg:px-4 lg:pt-12 lg:pb-16">
-                    <div className="mx-auto w-full max-w-xl text-center md:max-w-none md:text-left">
-                        <p className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-xs font-medium text-balance text-muted max-[360px]:text-[11px]">
-                            <PhoneIcon size={13} className="shrink-0 text-accent-ink" />
-                            Works in all browsers, no app download required!
-                        </p>
-                        <h1 className="mt-5 text-[clamp(1.875rem,8.5vw,2.5rem)] leading-[1.1] font-semibold tracking-tight text-balance md:text-[clamp(2.25rem,4.7vw,3rem)] lg:text-5xl lg:leading-[1.1]">
-                            Work orders shouldn&apos;t be hard to manage, let&apos;s take care of it for you.
-                        </h1>
-                        <p className="mt-4 max-w-xl text-base leading-relaxed text-balance text-muted md:text-pretty lg:mt-5 lg:text-lg lg:leading-relaxed">
-                            Create work orders big or small, organize tasks by area, and send your contractor a single
-                            link. They can check off work, share updates, and complete the job right from their phone.
-                        </p>
-                        <div className="mt-6 flex flex-wrap justify-center gap-3 md:justify-start lg:mt-8">
-                            <Link href="/sign-up" className={buttonClass({ variant: "primary", size: "lg" })}>
-                                Get started
-                            </Link>
-                            <Link href="/demo" className={buttonClass({ size: "lg" })}>
-                                Try the demo
-                            </Link>
+                {/* Black in both themes. The product picture hangs over the edge into the next section. */}
+                <section className="tone-ink bg-background bg-[radial-gradient(60rem_36rem_at_75%_70%,#303030_0,transparent_70%)]">
+                    <div className="mx-auto max-w-[76rem] px-4 pt-10 sm:px-6 sm:pt-16 lg:px-8 lg:pt-20">
+                        <div className="grid gap-y-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-x-16">
+                            <div>
+                                <p className="inline-flex items-center gap-1.5 rounded-full bg-foreground/10 px-3 py-1.5 text-xs font-medium text-secondary">
+                                    <PhoneIcon size={13} className="shrink-0" />
+                                    Works in all browsers, no app download required!
+                                </p>
+                                {/* Below lg the fox stands beside the headline; on wide screens it's over the buttons. */}
+                                <div className="mt-6 flex items-end justify-between gap-3">
+                                    <h1 className="max-w-[11ch] text-[clamp(2.5rem,11.5vw,3.25rem)] leading-[1.02] font-semibold tracking-[-0.03em] sm:max-w-[13ch] sm:text-7xl lg:text-[5.5rem] lg:leading-[0.98]">
+                                        Work orders should be easy.
+                                    </h1>
+                                    <FoxFront className="-mb-1 w-24 shrink-0 min-[400px]:w-28 sm:w-44 lg:hidden" />
+                                </div>
+                                <p className="mt-4 text-2xl font-medium tracking-tight text-secondary sm:text-3xl lg:mt-6 lg:text-4xl">
+                                    Let&apos;s make it happen.
+                                </p>
+                                <p className="mt-6 max-w-xl text-base leading-relaxed text-pretty text-muted sm:text-lg lg:mt-8">
+                                    Create work orders big or small, organize tasks by area, and send your contractor a
+                                    single link. They can check off work, share updates, and complete the job right from
+                                    their phone.
+                                </p>
+                                <ul className="mt-6 flex flex-col gap-x-6 gap-y-2 text-sm text-secondary sm:flex-row sm:flex-wrap">
+                                    {HIGHLIGHTS.map((highlight) => (
+                                        <li key={highlight} className="flex items-center gap-2">
+                                            <CheckIcon size={14} className="shrink-0" />
+                                            {highlight}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                            <div className="flex flex-col lg:items-center">
+                                <FoxFront className="mb-8 hidden w-72 lg:block xl:w-80" />
+                                <div className="flex flex-wrap gap-3">
+                                    <Link
+                                        href="/sign-up"
+                                        className={buttonClass({
+                                            variant: "primary",
+                                            size: "lg",
+                                            className: "h-12 px-7",
+                                        })}
+                                    >
+                                        Get started
+                                    </Link>
+                                    <Link
+                                        href="/demo"
+                                        className={buttonClass({ variant: "soft", size: "lg", className: "h-12 px-7" })}
+                                    >
+                                        Try the demo
+                                    </Link>
+                                </div>
+                                <p className="mt-3 text-sm font-medium text-secondary">Free plans available!</p>
+                            </div>
                         </div>
-                        <p className="mt-3 text-sm font-medium text-secondary">Free plans available!</p>
-                        <ul className="mx-auto mt-5 flex w-fit flex-col gap-x-5 gap-y-2 text-left text-sm text-muted sm:flex-row md:mx-0 md:flex-col lg:mt-6 lg:flex-row">
-                            {HIGHLIGHTS.map((highlight) => (
-                                <li key={highlight} className="flex items-center gap-1.5">
-                                    <CheckIcon size={14} className="shrink-0 text-accent-ink" />
-                                    {highlight}
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                    <div className="min-w-0 pb-16">
-                        <HeroPreview />
+                        <div className="relative z-10 mt-14 -mb-16 lg:mt-20 lg:-mb-28">
+                            <HeroPreview />
+                        </div>
                     </div>
                 </section>
 
-                <div className="border-t border-line bg-surface/40">
+                <div className="pt-16 md:pt-36 lg:pt-48">
                     <HowItWorks />
                 </div>
 
-                <ProductShowcase />
+                <div className="tone-mist bg-background">
+                    <ProductShowcase />
+                </div>
 
-                <section aria-labelledby="audience-title" className="border-t border-line bg-surface/40">
-                    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16 lg:px-4 lg:py-20">
-                        <p className="text-center text-sm font-semibold text-accent-ink lg:text-left">Who it&apos;s for</p>
-                        <h2 id="audience-title" className="mt-2 text-center text-2xl font-semibold tracking-tight text-balance sm:text-3xl lg:text-left">
-                            Landlords and property managers
+                <McpSection />
+
+                <section aria-labelledby="audience-title" className="bg-surface">
+                    <div className="mx-auto max-w-[76rem] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
+                        <h2 id="audience-title" className="text-3xl font-semibold tracking-tight lg:text-4xl">
+                            Who it&apos;s for
                         </h2>
-                        <div className="mx-auto mt-8 grid max-w-md gap-6 md:max-w-none md:grid-cols-3 lg:gap-8">
+                        <div className="mt-8 grid gap-8 md:grid-cols-3 md:gap-10 lg:mt-10">
                             {AUDIENCE.map((group) => (
-                                <div key={group.title} className="border-l-2 border-accent/40 pl-4">
-                                    <h3 className="font-semibold">{group.title}</h3>
-                                    <p className="mt-1.5 text-sm leading-relaxed text-muted">{group.body}</p>
+                                <div key={group.title}>
+                                    <h3 className="text-xl font-semibold tracking-tight">{group.title}</h3>
+                                    <p className="mt-2 leading-relaxed text-pretty text-muted">{group.body}</p>
                                 </div>
                             ))}
                         </div>
                     </div>
                 </section>
 
-                <section aria-labelledby="cta-title" className="border-t border-line">
-                    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16 lg:px-4 lg:py-24">
-                        <div className="rounded-2xl border border-accent/30 bg-accent/[0.06] px-4 py-8 text-center sm:px-12 sm:py-12">
-                            <h2 id="cta-title" className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
+                {/* Black, running straight into the footer. The footer's top line stays: it's the edge the fox looks over. */}
+                <section aria-labelledby="cta-title" className="tone-ink overflow-hidden bg-background">
+                    <div className="mx-auto grid max-w-[76rem] items-end gap-6 px-4 pt-16 sm:px-6 sm:pt-20 md:grid-cols-[minmax(0,1fr)_auto] lg:px-8 lg:pt-28">
+                        <div className="pb-4 md:pb-24 lg:pb-28">
+                            <h2
+                                id="cta-title"
+                                className="max-w-[14ch] text-4xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl"
+                            >
                                 Send your first work order now
                             </h2>
-                            <p className="mx-auto mt-3 max-w-md text-balance text-muted">
+                            <p className="mt-5 max-w-md text-lg text-pretty text-muted">
                                 Add a property and a contractor, list the work, and send them a link. Free plans
                                 available!
                             </p>
-                            <div className="mx-auto mt-6 flex max-w-xs flex-col justify-center gap-3 sm:mt-8 sm:max-w-none sm:flex-row">
-                                <Link href="/sign-up" className={buttonClass({ variant: "primary", size: "lg" })}>
+                            <div className="mt-8 flex flex-wrap gap-3">
+                                <Link
+                                    href="/sign-up"
+                                    className={buttonClass({ variant: "primary", size: "lg", className: "h-12 px-7" })}
+                                >
                                     Get started
                                 </Link>
-                                <Link href="/demo" className={buttonClass({ size: "lg" })}>
+                                <Link
+                                    href="/demo"
+                                    className={buttonClass({ variant: "soft", size: "lg", className: "h-12 px-7" })}
+                                >
                                     Try the demo first
                                 </Link>
                             </div>
                         </div>
+                        <FoxFront className="mx-auto -mb-[22%] w-64 md:-mb-20 md:w-80 lg:-mb-28 lg:w-[27rem]" />
                     </div>
                 </section>
             </main>

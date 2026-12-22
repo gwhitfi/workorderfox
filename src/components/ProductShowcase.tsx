@@ -1,13 +1,27 @@
-import { PriorityBadge, StatusBadge } from "./StatusBadge";
-import { AlertIcon, CheckIcon } from "./Icons";
+import { AlertIcon, ArrowDownIcon, BellIcon, CheckIcon, ClipboardIcon, HomeIcon, SparklesIcon } from "./Icons";
 import { FoxDispatch } from "./FoxMarks";
+import { StatusBadge } from "./StatusBadge";
+import { AreaCard, JobHeader, NextStep, ProgressBar, ScreenTitle } from "./landing/AppScreens";
+import {
+    CONTRACTOR,
+    EXHAUST,
+    FOX_BOT_JOB,
+    GROUNDS,
+    HEATER,
+    OFFICE,
+    REPAINT,
+    REPAINT_AREAS,
+    ROACHES,
+    type StoryJob,
+} from "./landing/story";
+import { buttonClass, cardClass } from "@/lib/ui";
 
-// Each feature has a picture drawn with the app's own styles so it stays sharp and follows the theme.
+// Each feature has a picture drawn with the app's own styles (src/components/landing) so it stays sharp and follows the
+// theme. The jobs in them are the same ones as in the hero and the four steps.
 
 type Row = {
-    name: string;
-    color: string;
-    icon?: React.ReactElement;
+    // The feature's name with its mark, in the feature's color.
+    label: React.ReactElement;
     title: string;
     body: string;
     points: string[];
@@ -15,10 +29,20 @@ type Row = {
     caption: string;
 };
 
-const ROWS: Row[] = [
+function Label({ name, Icon, tint }: { name: string; Icon: typeof HomeIcon; tint: string }) {
+    return (
+        <span className={`flex items-center gap-3 text-base font-semibold ${tint}`}>
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-current/12">
+                <Icon size={18} />
+            </span>
+            {name}
+        </span>
+    );
+}
+
+const [DASHBOARD, WORK_ORDERS, UPDATES, FOX_BOT]: Row[] = [
     {
-        name: "Dashboard",
-        color: "text-status-sent",
+        label: <Label name="Dashboard" Icon={HomeIcon} tint="text-status-sent" />,
         title: "See what needs your attention",
         body: "Open the app and see which work orders are still open, what's finished and waiting for your review, and what's past due.",
         points: [
@@ -31,8 +55,7 @@ const ROWS: Row[] = [
             "The dashboard: counts of drafts, active, to-review and overdue work orders, and a list of the ones that need attention.",
     },
     {
-        name: "Work orders",
-        color: "text-success",
+        label: <Label name="Work orders" Icon={ClipboardIcon} tint="text-status-completed" />,
         title: "See the whole job on one page",
         body: "List the work by area, with a priority and photos for each item. The page shows you what to do next.",
         points: [
@@ -44,8 +67,7 @@ const ROWS: Row[] = [
         caption: "Work order showing room-by-room tasks, progress, and what to do next.",
     },
     {
-        name: "Updates",
-        color: "text-warning",
+        label: <Label name="Updates" Icon={BellIcon} tint="text-status-closed" />,
         title: "Receive notifications on changes",
         body: "Get notifications when something happens on a work order, such as a contractor opening the link or marking the job as completed.",
         points: ["Choose which updates you are sent"],
@@ -53,191 +75,166 @@ const ROWS: Row[] = [
         caption: "Notifications: a contractor checked off items and finished a job.",
     },
     {
-        name: "Fox Bot (AI)",
-        color: "text-accent-ink",
-        icon: <FoxDispatch className="h-7 w-7" />,
-        title: "Describe the job and Fox Bot drafts it",
-        body: "Type the job in your own words, with the address, the contractor and what needs doing. Fox Bot turns it into a draft work order, and you review it before anything is created.",
-        points: [
-            "Optional: you choose whether to turn it on",
-            "Connect your own AI assistant, like Claude or Grok Bot, through our MCP server",
-            "An admin creates the API key in Settings, and you can revoke it any time",
-        ],
+        label: (
+            <span className="flex items-center gap-3 text-xl font-semibold text-brand-fox sm:text-2xl">
+                <FoxDispatch className="h-16 w-16 sm:h-20 sm:w-20" />
+                Fox Bot (AI)
+            </span>
+        ),
+        title: "Fox Bot drafts work orders for you",
+        body: "Type or use voice mode on your phone to tell Fox Bot about your job in plain English, and let it handle creating the work order for you.",
+        points: ["You review it before anything is created", "Optional: you choose whether to turn it on"],
         picture: <FoxBotPicture />,
-        caption: "Fox Bot: a typed description of a job, and the draft work order it produces.",
+        caption: "Fox Bot: a typed description of a job, and the draft work order each part of it turns into.",
     },
 ];
 
+// The features as panels: the dashboard across the full width, work orders beside updates, then Fox Bot in black.
 export default function ProductShowcase(): React.ReactElement {
     return (
-        <section aria-labelledby="features-title" className="border-t border-line">
-            <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6 sm:py-16 lg:max-w-5xl lg:px-4 lg:py-20">
-                <h2
-                    id="features-title"
-                    className="text-center text-[2.5rem] leading-tight font-semibold tracking-tight text-accent-ink sm:text-[2.75rem] lg:text-5xl"
-                >
-                    Features
-                </h2>
-                <div className="mt-8 flex flex-col gap-14 sm:mt-10 sm:gap-16 lg:mt-14 lg:gap-20">
-                    {ROWS.map((row, i) => (
-                        <div
-                            key={row.name}
-                            // Text and picture swap sides on every other row; the picture always gets the wider column.
-                            className={`grid grid-cols-1 items-center gap-6 sm:gap-8 lg:gap-12 ${
-                                i % 2 === 1
-                                    ? "lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]"
-                                    : "lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
-                            }`}
-                        >
-                            <div className={`mx-auto w-full max-w-lg text-center lg:text-left ${i % 2 === 1 ? "lg:order-2" : ""}`}>
-                                <h3 className={`flex items-center justify-center gap-2 text-[1.75rem] leading-tight font-semibold tracking-tight lg:justify-start ${row.color}`}>
-                                    {row.icon}
-                                    {row.name}
-                                </h3>
-                                <p className="mt-1 text-xl font-semibold tracking-tight text-balance sm:text-2xl">
-                                    {row.title}
-                                </p>
-                                <p className="mt-3 leading-relaxed text-pretty text-muted max-lg:text-balance">{row.body}</p>
-                                <ul className="mx-auto mt-4 flex w-fit flex-col gap-2 text-left text-sm text-secondary lg:mx-0 lg:mt-5">
-                                    {row.points.map((point) => (
-                                        <li key={point} className="flex items-start gap-2">
-                                            <CheckIcon size={15} className={`mt-0.5 shrink-0 ${row.color}`} />
-                                            {point}
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-                            <figure className="min-w-0 cursor-default overflow-hidden rounded-xl border border-line bg-background shadow-xl shadow-black/10 select-none">
-                                <div aria-hidden className="flex items-center gap-1.5 border-b border-line bg-surface-hover/50 px-4 py-2.5">
-                                    <span className="h-2.5 w-2.5 rounded-full bg-line-strong" />
-                                    <span className="h-2.5 w-2.5 rounded-full bg-line-strong" />
-                                    <span className="h-2.5 w-2.5 rounded-full bg-line-strong" />
-                                </div>
-                                <div aria-hidden className="p-3 min-[375px]:p-4 sm:p-6">
-                                    {row.picture}
-                                </div>
-                                <figcaption className="sr-only">{row.caption}</figcaption>
-                            </figure>
-                        </div>
-                    ))}
-                </div>
+        <section
+            aria-labelledby="features-title"
+            className="mx-auto max-w-[76rem] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-28"
+        >
+            <h2
+                id="features-title"
+                className="text-[2.5rem] leading-none font-semibold tracking-tight sm:text-5xl lg:text-6xl"
+            >
+                Features
+            </h2>
+            <div className="mt-8 grid gap-4 sm:mt-10 sm:gap-6 lg:mt-14 lg:grid-cols-12">
+                <article className="overflow-hidden rounded-2xl bg-surface lg:col-span-12 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center">
+                    <FeatureText row={DASHBOARD} />
+                    <FeaturePicture row={DASHBOARD} className="rounded-tl-xl lg:mt-10 lg:h-[31.5rem]" />
+                </article>
+                <article className="flex flex-col overflow-hidden rounded-2xl bg-surface lg:col-span-7">
+                    <FeatureText row={WORK_ORDERS} />
+                    <FeaturePicture row={WORK_ORDERS} className="mt-auto rounded-tl-xl" />
+                </article>
+                <article className="flex flex-col overflow-hidden rounded-2xl bg-surface lg:col-span-5">
+                    <FeatureText row={UPDATES} />
+                    <FeaturePicture row={UPDATES} className="mt-auto rounded-tl-xl" />
+                </article>
+                <article className="tone-focus overflow-hidden rounded-2xl bg-surface lg:col-span-12 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center">
+                    <FeatureText row={FOX_BOT} />
+                    <FeaturePicture row={FOX_BOT} className="rounded-tl-xl lg:my-10 lg:rounded-l-xl" />
+                </article>
             </div>
         </section>
     );
 }
 
-const card = "rounded-lg border border-line bg-surface";
-
-function DashboardPicture() {
-    const tiles = [
-        { label: "Drafts", value: 12, dot: "bg-status-sent" },
-        { label: "Active", value: 9, dot: "bg-status-in-progress" },
-        { label: "To review", value: 3, dot: "bg-status-completed" },
-        { label: "Overdue", value: 2, dot: "bg-danger", danger: true },
-    ];
-    const rows = [
-        { job: "2026-1024", title: "Leak under kitchen sink", place: "812 Augusta St, Unit A", status: "COMPLETED", due: "Nov 6" },
-        { job: "2026-1021", title: "Bathroom exhaust fan", place: "620 N Main St, Unit 201", status: "IN_PROGRESS", due: "Overdue", overdue: true },
-        { job: "2026-1026", title: "Fall grounds cleanup", place: "300 Pelham Ct", status: "SENT", due: "Nov 18" },
-    ];
+function FeatureText({ row }: { row: Row }) {
     return (
-        <div>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                {tiles.map((tile) => (
-                    <div key={tile.label} className={`${card} p-3`}>
-                        <p className="flex items-center gap-1.5 text-xs text-muted">
-                            <span className={`h-1.5 w-1.5 rounded-full ${tile.dot}`} />
-                            {tile.label}
-                        </p>
-                        <p className={`mt-1 text-2xl font-semibold ${tile.danger ? "text-danger" : "text-foreground"}`}>
-                            {tile.value}
-                        </p>
-                    </div>
+        <div className="p-6 sm:p-8 lg:p-10">
+            <h3>{row.label}</h3>
+            <p className="mt-4 text-2xl leading-tight font-semibold tracking-tight text-balance sm:text-[1.75rem]">
+                {row.title}
+            </p>
+            <p className="mt-3 max-w-prose leading-relaxed text-pretty text-muted">{row.body}</p>
+            <ul className="mt-5 flex flex-col gap-2.5 text-sm text-secondary">
+                {row.points.map((point) => (
+                    <li key={point} className="flex items-start gap-2.5">
+                        <CheckIcon size={15} className="mt-0.5 shrink-0 text-foreground" />
+                        {point}
+                    </li>
                 ))}
-            </div>
-            <p className="mt-5 mb-2 text-sm font-semibold text-foreground">Needs attention</p>
-            <div className={`${card} divide-y divide-line`}>
-                {rows.map((row) => (
-                    <div key={row.job} className="flex items-center gap-2 px-3 py-2.5 text-sm sm:gap-3">
-                        <div className="min-w-0 flex-1">
-                            <p className="font-medium text-foreground">{row.title}</p>
-                            <p className="text-xs text-pretty text-muted">
-                                #{row.job} · {row.place}
-                            </p>
-                        </div>
-                        <StatusBadge status={row.status} className="max-sm:hidden" />
-                        <span
-                            className={`shrink-0 text-right text-xs sm:w-16 ${row.overdue ? "font-medium text-danger" : "text-muted"}`}
-                        >
-                            {row.due}
-                        </span>
-                    </div>
-                ))}
-            </div>
+            </ul>
         </div>
     );
 }
 
-function WorkOrderPicture() {
-    const items = [
-        { text: "Patch and sand all nail holes", done: true },
-        { text: "Paint walls, two coats", done: true },
-        { text: "Paint baseboards and door casings", done: false, high: true },
+// The picture runs off the panel's right (and, stacked, bottom) edge, so it reads as part of a bigger screen.
+function FeaturePicture({ row, className }: { row: Row; className: string }) {
+    return (
+        <figure
+            className={`tone-page ml-6 min-w-0 cursor-default overflow-hidden bg-background shadow-2xl shadow-black/15 select-none sm:ml-8 lg:ml-10 ${className}`}
+        >
+            <div aria-hidden className="p-4 sm:p-6">
+                {row.picture}
+            </div>
+            <figcaption className="sr-only">{row.caption}</figcaption>
+        </figure>
+    );
+}
+
+function DashboardPicture() {
+    const tiles = [
+        { label: "Drafts", hint: "Not sent yet", value: 4, dot: "bg-status-draft" },
+        { label: "Active", hint: "Sent or in progress", value: 9, dot: "bg-status-sent" },
+        { label: "To review", hint: "Ready to close", value: 1, dot: "bg-status-completed" },
+        { label: "Overdue", hint: "Past the due date", value: 2, dot: "bg-danger", alert: true },
     ];
     return (
         <div>
-            <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
-                #2026-1022 <StatusBadge status="IN_PROGRESS" />
-                <span>Due Nov 12</span>
+            <ScreenTitle title="Dashboard" subtitle={OFFICE} />
+            <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-4">
+                {tiles.map((tile) => (
+                    <div key={tile.label} className={`p-3.5 ${tile.alert ? "tone-focus bg-background" : "bg-surface"}`}>
+                        <p className="flex items-center gap-1.5 text-[0.8125rem] font-medium text-secondary">
+                            <span className={`h-2 w-2 rounded-full ${tile.dot}`} />
+                            {tile.label}
+                        </p>
+                        <p className={`mt-1.5 text-3xl font-semibold tabular-nums ${tile.alert ? "text-danger" : ""}`}>
+                            {tile.value}
+                        </p>
+                        <p className="mt-0.5 text-xs text-muted">{tile.hint}</p>
+                    </div>
+                ))}
             </div>
-            <p className="mt-2 text-lg font-semibold text-foreground">Repaint between leases, Unit A2</p>
-            <p className="text-xs font-medium text-secondary">College Ave Condos · Keisha Grant</p>
-            <div className="mt-3 flex items-center gap-2">
-                <div className="h-1.5 flex-1 rounded-full bg-line">
-                    <div className="h-full w-2/3 rounded-full bg-success" />
-                </div>
-                <span className="text-xs text-muted">2 of 3 done</span>
+            <p className="mt-6 text-lg font-semibold">Needs attention</p>
+            <JobGroup title="To review" dot="bg-status-completed" jobs={[{ ...HEATER, status: "COMPLETED" }]} />
+            <JobGroup title="Overdue" dot="bg-danger" jobs={[EXHAUST, ROACHES]} />
+        </div>
+    );
+}
+
+// A dashboard group in its stacked form, as the app shows it in a narrow column.
+function JobGroup({ title, dot, jobs }: { title: string; dot: string; jobs: StoryJob[] }) {
+    return (
+        <>
+            <p className="mt-3 mb-2 flex items-center gap-2 text-sm font-semibold">
+                <span className={`h-2 w-2 rounded-full ${dot}`} />
+                {title}
+                <span className="font-normal text-muted">{jobs.length}</span>
+            </p>
+            <div className={`${cardClass} divide-y divide-line overflow-hidden`}>
+                {jobs.map((job) => (
+                    <div key={job.number} className="px-4 py-2.5">
+                        <p className="text-sm font-medium">{job.title}</p>
+                        <p className="text-sm text-muted">
+                            {job.place} · {job.contractor}
+                        </p>
+                        <p className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.8125rem] text-subtle">
+                            <StatusBadge status={job.status} />
+                            <span className="tabular-nums">#{job.number}</span>
+                            <span className={`ml-auto ${job.late ? "font-medium text-danger" : "text-muted"}`}>
+                                {job.late ?? `Due ${job.due}`}
+                            </span>
+                        </p>
+                    </div>
+                ))}
             </div>
-            <div className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_11rem]">
-                <div className={card}>
-                    <p className="rounded-t-lg border-b border-line bg-surface-hover/40 px-3 py-2 text-sm font-semibold text-foreground">
-                        Living room
-                    </p>
-                    <ul className="divide-y divide-line px-3">
-                        {items.map((item) => (
-                            <li key={item.text} className="flex items-start gap-2.5 py-2.5 text-sm">
-                                <span
-                                    className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded ${
-                                        item.done ? "bg-success/15 text-success" : ""
-                                    }`}
-                                >
-                                    {item.done ? (
-                                        <CheckIcon size={10} strokeWidth={3} />
-                                    ) : (
-                                        <span className="h-0.5 w-2 rounded-full bg-line-strong" />
-                                    )}
-                                </span>
-                                <span className="min-w-0">
-                                    <span className={item.done ? "text-muted" : "text-foreground"}>{item.text}</span>
-                                    {item.high && (
-                                        <span className="mt-1 flex">
-                                            <PriorityBadge priority="HIGH" />
-                                        </span>
-                                    )}
-                                </span>
-                            </li>
-                        ))}
-                    </ul>
+        </>
+    );
+}
+
+function WorkOrderPicture() {
+    return (
+        <div>
+            <JobHeader job={REPAINT} where={`${REPAINT.property} · ${REPAINT.contractor}`}>
+                <ProgressBar done={3} total={5} />
+            </JobHeader>
+            <div className="mt-4 grid gap-4 sm:grid-cols-[minmax(0,1fr)_13rem]">
+                <div className="flex flex-col gap-4 max-sm:order-last">
+                    {REPAINT_AREAS.map((area) => (
+                        <AreaCard key={area.name} area={area} />
+                    ))}
                 </div>
-                <div className={`${card} h-fit p-3`}>
-                    <p className="text-sm font-semibold text-foreground">Next step</p>
-                    <p className="mt-1 text-xs leading-relaxed text-secondary">
-                        Keisha Grant is working on it: 2 of 3 items done.
-                    </p>
-                    <p className="mt-3 rounded-md bg-accent py-1.5 text-center text-xs font-medium text-on-accent">
-                        Mark as completed
-                    </p>
-                </div>
+                <NextStep primary={false} actions={[{ label: "Mark as completed" }]}>
+                    <strong className="font-medium text-foreground">{REPAINT.contractor}</strong> is working on it: 3 of
+                    5 items done.
+                </NextStep>
             </div>
         </div>
     );
@@ -245,84 +242,128 @@ function WorkOrderPicture() {
 
 function UpdatesPicture() {
     const updates = [
-        { title: "Repaint between leases", text: "Keisha Grant checked off “Paint walls, two coats”.", time: "2m", status: "IN_PROGRESS", unread: true },
-        { title: "Leak under kitchen sink", text: "Marcus Hill finished the job and left a note.", time: "1h", status: "COMPLETED", unread: true },
-        { title: "Roach treatment", text: "Past its due date with nothing checked off.", time: "Today", overdue: true },
+        {
+            job: HEATER,
+            text: `${HEATER.contractor} marked the work complete`,
+            time: "2m ago",
+            status: "COMPLETED",
+            unread: true,
+        },
+        {
+            job: REPAINT,
+            text: `${REPAINT.contractor} checked off “Paint walls, two coats”`,
+            time: "1h ago",
+            status: "IN_PROGRESS",
+            unread: true,
+        },
+        {
+            job: GROUNDS,
+            text: `${GROUNDS.contractor} opened the work order`,
+            time: "3h ago",
+            status: "SENT",
+            tag: "Opened",
+        },
+        { job: ROACHES, text: "Was due Nov 13, 2026", time: "Nov 13" },
     ];
     return (
-        <div className={`${card} divide-y divide-line`}>
-            <p className="px-4 py-2.5 text-sm font-semibold text-foreground">Notifications</p>
-            {updates.map((update) => (
-                <div key={update.title} className={`px-4 py-3 ${update.unread ? "bg-accent/[0.04]" : ""}`}>
-                    <div className="flex items-baseline gap-2">
-                        <p className="min-w-0 flex-1 text-sm font-medium text-foreground">
-                            {update.unread && <span className="mr-2 inline-block h-2 w-2 rounded-full bg-accent" />}
-                            {update.title}
-                        </p>
-                        <span className="text-xs text-muted">{update.time}</span>
-                    </div>
-                    <p className="mt-0.5 text-sm text-muted">{update.text}</p>
-                    <div className="mt-1.5">
-                        {update.overdue ? (
-                            <span className="inline-flex items-center gap-1 text-xs font-medium text-danger">
-                                <AlertIcon size={12} />
+        <div className={`${cardClass} divide-y divide-line overflow-hidden`}>
+            <p className="px-4 py-3 text-sm font-semibold">Notifications</p>
+            {updates.map(({ job, text, time, status, tag, unread }) => (
+                <div key={job.number} className={`px-4 py-3.5 ${unread ? "bg-accent/[0.04]" : ""}`}>
+                    <p className="flex items-baseline gap-3 text-sm">
+                        <span className="min-w-0 flex-1 font-medium">
+                            {unread && <span className="mr-2 inline-block h-2 w-2 rounded-full bg-accent" />}
+                            {job.title}
+                        </span>
+                        <span className="text-[0.8125rem] text-muted">{time}</span>
+                    </p>
+                    <p className="mt-0.5 text-sm text-muted">{text}</p>
+                    <p className="mt-1.5 flex items-center gap-2 text-[0.8125rem] text-subtle">
+                        {status ? (
+                            <StatusBadge status={status} label={tag} />
+                        ) : (
+                            <span className="inline-flex items-center gap-1 font-medium text-danger">
+                                <AlertIcon size={13} />
                                 Overdue
                             </span>
-                        ) : (
-                            update.status && <StatusBadge status={update.status} />
                         )}
-                    </div>
+                        <span className="tabular-nums">#{job.number}</span>
+                    </p>
                 </div>
             ))}
         </div>
     );
 }
 
+// The words in the description and the part of the work order each becomes carry the same mark.
+const MARKS = {
+    place: "bg-status-sent/20 decoration-status-sent",
+    who: "bg-status-closed/25 decoration-status-closed",
+    when: "bg-status-in-progress/20 decoration-status-in-progress",
+    work: "bg-status-completed/20 decoration-status-completed",
+};
+
+function Mark({ kind, children }: { kind: keyof typeof MARKS; children: React.ReactNode }) {
+    return (
+        <span
+            className={`rounded-sm box-decoration-clone px-1 py-0.5 text-foreground underline decoration-2 underline-offset-4 ${MARKS[kind]}`}
+        >
+            {children}
+        </span>
+    );
+}
+
 function FoxBotPicture() {
     const areas = [
-        { name: "Kitchen", items: ["Fix the leak under the sink cabinet", "Clear the jammed disposal"] },
-        { name: "Bathroom", items: ["Recaulk the tub"] },
+        {
+            name: "Kitchen",
+            items: [{ text: "Fix the leak under the sink cabinet" }, { text: "Clear the jammed disposal" }],
+        },
+        { name: "Bathroom", items: [{ text: "Recaulk the tub" }] },
     ];
     return (
         <div>
-            <div className={`${card} p-3`}>
-                <p className="text-xs font-medium text-muted">Describe the job</p>
-                <p className="mt-1.5 text-sm leading-relaxed text-foreground">
-                    812 Augusta St, unit B, for Hill Plumbing by Friday. Kitchen: the sink is leaking under the cabinet
-                    and the disposal is jammed. Bathroom: recaulk the tub.
+            <div className={`${cardClass} p-4 sm:p-5`}>
+                <p className="text-sm font-medium text-secondary">Describe the work</p>
+                <p className="mt-2 rounded-md border border-line-strong bg-surface px-3 py-2.5 text-sm leading-[1.9]">
+                    <Mark kind="place">Pelham Court unit 4</Mark>. The <Mark kind="work">kitchen sink is leaking</Mark>{" "}
+                    under the cabinet, the <Mark kind="work">disposal is jammed</Mark> and the{" "}
+                    <Mark kind="work">tub needs recaulking</Mark>. Give it to <Mark kind="who">Marcus Hill</Mark>, done
+                    by <Mark kind="when">Friday</Mark>.
                 </p>
-            </div>
-            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-muted">
-                #2026-1030 <StatusBadge status="DRAFT" />
-                <span>Due Nov 20</span>
-            </div>
-            <p className="mt-2 text-lg font-semibold text-foreground">Kitchen sink leak and bathroom caulking</p>
-            <p className="text-xs font-medium text-secondary">812 Augusta St, Unit B · Hill Plumbing</p>
-            <div className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_11rem]">
-                <div className="flex flex-col gap-3">
-                    {areas.map((area) => (
-                        <div key={area.name} className="rounded-xl border border-line bg-surface">
-                            <p className="border-b border-line px-3 py-2 text-xs font-semibold text-foreground">
-                                {area.name}
-                            </p>
-                            <ul className="divide-y divide-line">
-                                {area.items.map((item) => (
-                                    <li key={item} className="flex items-start gap-2.5 px-3 py-2.5">
-                                        <span className="mt-px flex h-4 w-4 shrink-0 rounded border-2 border-line-strong" />
-                                        <span className="text-xs leading-snug text-foreground">{item}</span>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                    ))}
+                <div className="mt-3 flex justify-end">
+                    <span className={buttonClass({ variant: "primary" })}>
+                        <SparklesIcon size={16} />
+                        Draft the work order
+                    </span>
                 </div>
-                <div className={`${card} h-fit p-3`}>
-                    <p className="text-sm font-semibold text-foreground">Next step</p>
-                    <p className="mt-1 text-xs leading-relaxed text-secondary">Ready to send to Hill Plumbing.</p>
-                    <p className="mt-3 rounded-md bg-accent py-1.5 text-center text-xs font-medium text-on-accent">
-                        Send by email
-                    </p>
-                </div>
+            </div>
+
+            {/* The fox carries one into the other. */}
+            <p className="relative z-10 mx-auto -my-3 flex w-fit items-center gap-2 rounded-full bg-surface-hover py-1.5 pr-4 pl-2 text-sm font-semibold shadow-lg shadow-black/15">
+                <FoxDispatch className="h-9 w-9" />
+                Fox Bot writes it up
+                <ArrowDownIcon size={15} strokeWidth={2.5} className="text-brand-fox" />
+            </p>
+
+            <JobHeader
+                job={FOX_BOT_JOB}
+                due={<Mark kind="when">Due {FOX_BOT_JOB.due}</Mark>}
+                where={
+                    <>
+                        <Mark kind="place">{FOX_BOT_JOB.property}</Mark> · <Mark kind="who">{CONTRACTOR.name}</Mark>
+                    </>
+                }
+            />
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                {areas.map((area) => (
+                    <AreaCard
+                        key={area.name}
+                        area={area}
+                        building
+                        renderText={(text) => <Mark kind="work">{text}</Mark>}
+                    />
+                ))}
             </div>
         </div>
     );

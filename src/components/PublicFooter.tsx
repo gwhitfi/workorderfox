@@ -6,8 +6,8 @@ import { SUPPORT_EMAIL } from "@/lib/support";
 // The footer for signed-out pages: the logo, a line about the product, and the demo, sign-in and legal links.
 export default function PublicFooter(): React.ReactElement {
     return (
-        <footer className="border-t border-line text-center md:text-left">
-            <div className="mx-auto flex max-w-5xl flex-col items-center gap-5 px-4 py-8 sm:px-6 md:flex-row md:items-start md:justify-between md:py-10 lg:px-4">
+        <footer className="tone-ink relative border-t border-line bg-background text-center md:text-left">
+            <div className="mx-auto flex max-w-[76rem] flex-col items-center gap-5 px-4 py-8 sm:px-6 md:flex-row md:items-start md:justify-between md:py-10 lg:px-8">
                 <div className="max-w-xs">
                     <Logo className="mx-auto h-8 w-auto text-foreground md:mx-0" />
                     <p className="mt-2 text-sm text-muted">Work orders for small property managers and their contractors.</p>
@@ -30,7 +30,7 @@ export default function PublicFooter(): React.ReactElement {
                     </a>
                 </nav>
             </div>
-            <p className="mx-auto max-w-5xl px-4 pb-8 text-xs text-subtle sm:px-6 lg:px-4">&copy; {new Date().getFullYear()} Work Order Fox</p>
+            <p className="mx-auto max-w-[76rem] px-4 pb-8 text-xs text-subtle sm:px-6 lg:px-8">&copy; {new Date().getFullYear()} Work Order Fox</p>
         </footer>
     );
 }

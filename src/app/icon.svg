@@ -1,9 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <path fill="#E8721F" d="M11 5 L26 19 L32 18 L38 19 L53 5 L54 26 L57.111111111111 30 L61 35 L53 37 L55 41 L43 47 L36 56 Q32 60 28 56 L21 47 L17 45 L9 41 L11 37 L3 35 L10 26 Z" />
-  <path fill="#B24A14" d="M15 13 L23 21 L16 25 Z" />
-  <path fill="#B24A14" d="M49 13 L48 25 L41 21 Z" />
-  <path fill="#FFD9B8" d="M3 35 L21 35 L27 42 L32 54 L37 42 L43 35 L61 35 L53 37 L55 41 L43 47 L36 56 Q32 60 28 56 L21 47 L9 41 L11 37 Z" />
-  <path fill="#2A1608" d="M38 31 L47 29 L45 33 L41 35 Z" />
-  <path fill="#2A1608" d="M17 29 L26 31 L23 35 L19 33 Z" />
-  <path fill="#2A1608" d="M27 49 L37 49 L33 54 L31 54 Z" />
+  <!-- The dark edge keeps the white cheeks visible on light browser tabs. -->
+  <path fill="#0A0A0A" stroke="#0A0A0A" stroke-width="4.5" stroke-linejoin="round" d="M11 5 L26 19 L32 18 L38 19 L53 5 L54 26 L57.111111111111 30 L61 35 L53 37 L55 41 L43 47 L36 56 Q32 60 28 56 L21 47 L17 45 L9 41 L11 37 L3 35 L10 26 Z" />
+  <path fill="#EE6212" d="M11 5 L26 19 L32 18 L38 19 L53 5 L54 26 L57.111111111111 30 L61 35 L53 37 L55 41 L43 47 L36 56 Q32 60 28 56 L21 47 L17 45 L9 41 L11 37 L3 35 L10 26 Z" />
+  <path fill="#7E2D06" d="M15 13 L23 21 L16 25 Z" />
+  <path fill="#7E2D06" d="M49 13 L48 25 L41 21 Z" />
+  <path fill="#FFFFFF" d="M3 35 L21 35 L27 42 L32 54 L37 42 L43 35 L61 35 L53 37 L55 41 L43 47 L36 56 Q32 60 28 56 L21 47 L9 41 L11 37 Z" />
+  <path fill="#0A0A0A" d="M38 31 L47 29 L45 33 L41 35 Z" />
+  <path fill="#0A0A0A" d="M17 29 L26 31 L23 35 L19 33 Z" />
+  <path fill="#0A0A0A" d="M27 49 L37 49 L33 54 L31 54 Z" />
 </svg>

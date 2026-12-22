@@ -105,11 +105,19 @@ export function FieldGroup({
     }
 
     return (
-        <div className="border-t border-line pt-6 first:border-t-0 first:pt-0">
-            <fieldset className="min-w-0">
-                <legend className="text-base font-semibold text-foreground">{title}</legend>
-                {description && <p className="mt-1 text-sm text-muted">{description}</p>}
-                <div className="mt-4 flex flex-col gap-4">{children}</div>
+        // With room, the title and description sit beside the fields; otherwise above them.
+        <div className="@container border-t border-line pt-6 first:border-t-0 first:pt-0">
+            <fieldset className="min-w-0 @2xl:grid @2xl:grid-cols-[13rem_minmax(0,1fr)] @2xl:gap-x-10">
+                {/* A floated legend joins the grid like any other child. */}
+                <legend className="float-left w-full text-base font-semibold text-foreground">{title}</legend>
+                {description && (
+                    <p className="clear-both pt-1 text-sm text-muted @2xl:col-start-1 @2xl:row-start-2">
+                        {description}
+                    </p>
+                )}
+                <div className="clear-both flex flex-col gap-4 pt-4 @2xl:col-start-2 @2xl:row-span-2 @2xl:row-start-1 @2xl:pt-0">
+                    {children}
+                </div>
             </fieldset>
         </div>
     );

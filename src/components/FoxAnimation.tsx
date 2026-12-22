@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { FOX_FRONT } from "@/lib/foxShapes";
+import { FOX_EDGE, FOX_FRONT } from "@/lib/foxShapes";
 import { type FoxHead, type FoxPose, foxHeadAt, foxHeadPose, foxHeadSettled, stepFoxHead } from "@/lib/foxTurn";
 
 // The fox from the design sheet, turning its head to look where `facing` says: the front, or to its left (the
@@ -61,7 +61,7 @@ export default function FoxAnimation({
         <svg viewBox="0 0 64 64" aria-hidden className={`overflow-visible ${className ?? ""}`}>
             <g ref={group}>
                 {FOX_FRONT.map((layer, i) => (
-                    <path key={i} fill={layer.fill} d={layer.d} />
+                    <path key={i} fill={layer.fill} d={layer.d} {...(i === 0 ? FOX_EDGE : {})} />
                 ))}
             </g>
         </svg>

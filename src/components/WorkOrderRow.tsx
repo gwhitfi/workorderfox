@@ -4,7 +4,7 @@ import { isOverdue, type WorkOrderSort } from "@/lib/workOrders";
 import type { SortLabel } from "@/lib/sorting";
 import { List, ListHeader, ListRow, Cell, RowLink, ROW_COLS } from "@/components/list/List";
 import { StatusBadge } from "@/components/StatusBadge";
-import { formatDueDate } from "@/lib/dates";
+import { formatDueDate, todayInAppTimeZone } from "@/lib/dates";
 
 export type WorkOrderWithPlace = Prisma.WorkOrderGetPayload<{ include: { property: true; unit: true } }>;
 
@@ -50,12 +50,12 @@ export function WorkOrderList({
 }): React.ReactElement {
     const header = (text: string, key: WorkOrderSort) => (label ? label(text, key) : text);
     const columns: { label: string | SortLabel; width: string }[] = [
-        { label: header("Job", "number"), width: "6rem" },
-        { label: header("Title", "title"), width: "minmax(0,2.3fr)" },
-        ...(hideStatus ? [] : [{ label: header("Status", "status"), width: "7.5rem" }]),
-        { label: header("Due", "due"), width: "6.5rem" },
-        ...(hideProperty ? [] : [{ label: header("Property", "property"), width: "minmax(0,1.5fr)" }]),
-        ...(hideContractor ? [] : [{ label: header("Contractor", "contractor"), width: "minmax(0,1fr)" }]),
+        { label: header("Job", "number"), width: "5.5rem" },
+        { label: header("Title", "title"), width: "minmax(0,2fr)" },
+        ...(hideProperty ? [] : [{ label: header("Property", "property"), width: "minmax(0,1.6fr)" }]),
+        ...(hideContractor ? [] : [{ label: header("Contractor", "contractor"), width: "minmax(7rem,1.2fr)" }]),
+        { label: header("Due", "due"), width: "7rem" },
+        ...(hideStatus ? [] : [{ label: header("Status", "status"), width: "7.25rem" }]),
     ];
 
     return (
@@ -111,37 +111,6 @@ function WorkOrderRow({
                     <span className="sr-only"> (job #{workOrder.jobNumber})</span>
                 </RowLink>
             </Cell>
-            {/* As a card, the title leads and the job number, status and due date share the line under it, in the
-                same order as the page's code, so screen readers read what's shown. In the table this is the Status
-                cell, so without a Status column it's card-only, or the row would have one cell too many. */}
-            <Cell className={hideStatus ? "list-wide:hidden" : ""}>
-                <span className="flex flex-wrap items-center gap-x-2 gap-y-1 list-wide:block">
-                    <span className="whitespace-nowrap tabular-nums text-[0.8125rem] text-subtle list-wide:hidden">
-                        #{workOrder.jobNumber}
-                    </span>
-                    {!hideStatus && <StatusBadge status={workOrder.status} />}
-                    {workOrder.dueDate && (
-                        <span
-                            className={`whitespace-nowrap text-[0.8125rem] list-wide:hidden ${overdue ? "font-medium text-danger" : "text-muted"}`}
-                        >
-                            {overdue ? "Overdue · " : "Due "}
-                            {formatDueDate(workOrder.dueDate)}
-                        </span>
-                    )}
-                </span>
-            </Cell>
-            <Cell
-                className={`whitespace-nowrap list-narrow:hidden ${overdue ? "font-medium text-danger" : "text-muted"}`}
-            >
-                {workOrder.dueDate ? (
-                    <>
-                        {formatDueDate(workOrder.dueDate)}
-                        {overdue && <span className="block text-[0.8125rem] font-normal">Overdue</span>}
-                    </>
-                ) : (
-                    <span className="text-subtle">—</span>
-                )}
-            </Cell>
             {mobilePlace && <Cell className="line-clamp-2 text-muted list-wide:hidden">{mobilePlace}</Cell>}
             {!hideProperty && (
                 <Cell className="text-muted list-narrow:hidden">
@@ -152,11 +121,67 @@ function WorkOrderRow({
             )}
             {!hideContractor && (
                 <Cell className="text-muted list-narrow:hidden">
-                    <span className="line-clamp-2" title={assignee ?? undefined}>
-                        {assignee ?? <span className="text-subtle">—</span>}
-                    </span>
+                    {assignee ? (
+                        <span className="flex min-w-0 items-center gap-2" title={assignee}>
+                            <Initials name={assignee} />
+                            <span className="truncate">{assignee}</span>
+                        </span>
+                    ) : (
+                        <span className="text-subtle">—</span>
+                    )}
                 </Cell>
             )}
+            <Cell
+                className={`whitespace-nowrap list-narrow:hidden ${overdue ? "font-medium text-danger" : "text-muted"}`}
+            >
+                {workOrder.dueDate ? (
+                    <>
+                        {formatDueDate(workOrder.dueDate)}
+                        {overdue && (
+                            <span className="block text-[0.8125rem] font-normal">{daysLate(workOrder.dueDate)}</span>
+                        )}
+                    </>
+                ) : (
+                    <span className="text-subtle">—</span>
+                )}
+            </Cell>
+            {/* As a card, the job number, status and due date share the last line. In the table this is the Status
+                cell, so without a Status column it's card-only, or the row would have one cell too many. */}
+            <Cell className={hideStatus ? "list-wide:hidden" : ""}>
+                <span className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 list-wide:mt-0 list-wide:block">
+                    {!hideStatus && <StatusBadge status={workOrder.status} />}
+                    <span className="whitespace-nowrap tabular-nums text-[0.8125rem] text-subtle list-wide:hidden">
+                        #{workOrder.jobNumber}
+                    </span>
+                    {workOrder.dueDate && (
+                        <span
+                            className={`ml-auto whitespace-nowrap text-[0.8125rem] list-wide:hidden ${overdue ? "font-medium text-danger" : "text-muted"}`}
+                        >
+                            {overdue ? daysLate(workOrder.dueDate) : `Due ${formatDueDate(workOrder.dueDate)}`}
+                        </span>
+                    )}
+                </span>
+            </Cell>
         </ListRow>
+    );
+}
+
+// "1 day overdue": how long past its due date an open work order is.
+function daysLate(dueDate: Date): string {
+    const days = Math.round((todayInAppTimeZone().getTime() - dueDate.getTime()) / 86_400_000);
+    return `${days} ${days === 1 ? "day" : "days"} overdue`;
+}
+
+// The first letters of a name in a small circle, so a contractor is quick to spot down a long list.
+export function Initials({ name }: { name: string }): React.ReactElement {
+    const words = name.split(/[\s-]+/).filter(Boolean);
+    const letters = (words[0]?.[0] ?? "") + (words.length > 1 ? words[words.length - 1][0] : "");
+    return (
+        <span
+            aria-hidden
+            className="hidden h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface-hover text-[0.625rem] font-semibold text-secondary @4xl/list:flex"
+        >
+            {letters.toUpperCase()}
+        </span>
     );
 }

@@ -40,7 +40,7 @@ export default function ApiKeyForm(): React.ReactElement {
             )}
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-                <label className={`${labelClass} flex-1`}>
+                <label className={`${labelClass} flex flex-1 flex-col gap-1.5`}>
                     New key name
                     <input
                         name="name"
